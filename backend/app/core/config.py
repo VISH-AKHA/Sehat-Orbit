@@ -1,0 +1,41 @@
+from functools import lru_cache
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
+    app_name: str = "Sehat Orbit API"
+    app_version: str = "0.1.0"
+    app_env: str = "development"
+    backend_port: int = 8000
+    frontend_origin: str = "http://localhost:3000"
+
+    # Auth & Session Security (local development fallback secret; override in .env!)
+    auth_secret_key: str = "dev-only-change-me-in-production-sehat-orbit"
+    session_ttl_minutes: int = 120
+    admin_bootstrap_email: str = "admin@sehatorbit.local"
+    admin_bootstrap_password: str = "AdminOrbit#2026"
+
+    # Supabase / PostgreSQL (optional during local foundation/mock mode)
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+    supabase_service_role_key: str = ""
+    supabase_jwt_secret: str = ""
+    database_url: str = ""
+
+    # LLM configuration
+    llm_provider: str = "mock"
+    llm_api_key: str = ""
+    llm_model: str = "gemini-2.5-flash"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
