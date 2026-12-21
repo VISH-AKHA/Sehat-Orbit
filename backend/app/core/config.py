@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     database_url: str = ""
 
+    # Persistent SQLite & Upload Storage (optional overrides for Render Persistent Disk)
+    sqlite_db_path: str = ""
+    upload_dir: str = ""
+
     # LLM configuration
     llm_provider: str = "mock"
     llm_api_key: str = ""

@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import re
 import uuid
 from datetime import datetime, timezone
@@ -10,13 +11,16 @@ from fastapi import HTTPException, UploadFile, status
 from PIL import Image
 from pypdf import PdfReader
 
+from app.core.config import get_settings
 from app.core.security import record_audit_log
 from app.db.database import get_connection, init_db
 from app.schemas.referral_planner import ReminderCreate
 from app.schemas.report import ReportReminderCreateRequest, ReportReviewRequest
 from app.services.planner_service import create_reminder
 
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "reports"
+_DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "reports"
+_ENV_UPLOAD_DIR = os.getenv("UPLOAD_DIR") or get_settings().upload_dir
+UPLOAD_DIR = Path(_ENV_UPLOAD_DIR).expanduser() if _ENV_UPLOAD_DIR else _DEFAULT_UPLOAD_DIR
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
 _OCR_ENGINE = None
 

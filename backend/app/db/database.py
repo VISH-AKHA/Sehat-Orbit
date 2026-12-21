@@ -1,11 +1,17 @@
 import json
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parents[2] / "sehat_orbit.db"
+from app.core.config import get_settings
+
+_DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "sehat_orbit.db"
+_ENV_DB_PATH = os.getenv("SQLITE_DB_PATH") or get_settings().sqlite_db_path
+DB_PATH = Path(_ENV_DB_PATH).expanduser() if _ENV_DB_PATH else _DEFAULT_DB_PATH
 
 
 def get_connection() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
