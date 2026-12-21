@@ -280,8 +280,20 @@ def get_admin_business_analytics() -> dict:
         paid_sessions = conn.execute(
             "SELECT COUNT(*), COALESCE(SUM(fee_inr), 0) FROM patient_guidance_sessions WHERE is_sponsored = 0"
         ).fetchone()
+        paid_verified_sessions = conn.execute(
+            "SELECT COUNT(*) FROM patient_guidance_sessions WHERE is_sponsored = 0 AND payment_status = 'paid'"
+        ).fetchone()[0]
         sponsored_sessions = conn.execute(
             "SELECT COUNT(*) FROM patient_guidance_sessions WHERE is_sponsored = 1"
+        ).fetchone()[0]
+        spons_totals = conn.execute(
+            "SELECT COALESCE(SUM(total_quota), 0), COALESCE(SUM(used_quota), 0) FROM sponsored_access_programs WHERE is_active = 1"
+        ).fetchone()
+        paid_invoices_count = conn.execute(
+            "SELECT COUNT(*) FROM invoices WHERE status = 'paid'"
+        ).fetchone()[0]
+        pending_invoices_count = conn.execute(
+            "SELECT COUNT(*) FROM invoices WHERE status = 'pending_integration'"
         ).fetchone()[0]
         failed_payments = conn.execute(
             "SELECT COUNT(*) FROM payment_transactions WHERE status = 'failed'"
@@ -309,7 +321,13 @@ def get_admin_business_analytics() -> dict:
         "active_subscriptions": len(active_subs),
         "monthly_recurring_revenue_inr": mrr_inr,
         "paid_guidance_sessions_count": paid_sessions[0],
+        "paid_guidance_sessions_verified_count": paid_verified_sessions,
         "sponsored_guidance_sessions_count": sponsored_sessions,
+        "sponsored_quota_total": spons_totals[0],
+        "sponsored_quota_used": spons_totals[1],
+        "sponsored_quota_remaining": max(0, spons_totals[0] - spons_totals[1]),
+        "paid_invoices_count": paid_invoices_count,
+        "pending_invoices_count": pending_invoices_count,
         "supplementary_patient_revenue_pending_inr": supplementary_patient_potential_inr,
         "partnership_revenue_actual_inr": partnership_rev,
         "payment_failures_count": failed_payments,

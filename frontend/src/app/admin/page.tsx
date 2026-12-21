@@ -1149,7 +1149,7 @@ export default function AdminDashboardPage() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="text-xs font-semibold text-slate-500">
-                  Guidance Sessions (₹39 vs Sponsored)
+                  Guidance Sessions (₹30 vs Sponsored)
                 </div>
                 <div className="mt-1 text-xl font-extrabold text-teal-700">
                   {String(bizAnalytics.paid_guidance_sessions_count)} Paid /{" "}
@@ -1157,7 +1157,9 @@ export default function AdminDashboardPage() {
                   Sponsored
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  Pending ₹{String(bizAnalytics.supplementary_patient_revenue_pending_inr)}
+                  Pending ₹{String(bizAnalytics.supplementary_patient_revenue_pending_inr)} •
+                  Quota Left: {String(bizAnalytics.sponsored_quota_remaining ?? "—")} •
+                  Paid Invoices: {String(bizAnalytics.paid_invoices_count ?? 0)}
                 </div>
               </div>
 

@@ -238,3 +238,93 @@ def test_payment_sandbox_order_hmac_verification_duplicate_and_cancel():
         )
         assert biz.status_code == 200
         assert biz.json()["actual_revenue_inr"] == 0
+
+
+def test_institutional_invoice_payment_engagement_and_admin_b2b2c_analytics():
+    reset_rate_limiter()
+    inst_email = f"b2b-{uuid.uuid4().hex[:8]}@example.com"
+    with TestClient(app) as client:
+        reg = client.post(
+            "/api/v1/institution/register",
+            json={
+                "full_name": "Dr. Rao",
+                "email": inst_email,
+                "password": "Password123!",
+                "organisation_name": "Bhopal Diagnostic Lab Demo",
+                "registration_number": "MP-LAB-2026",
+                "institution_type": "diagnostic_centre",
+                "contact_phone": "+91-755-222-3333",
+                "facility_address": "Kolar Road, Bhopal",
+                "district": "Bhopal",
+                "state": "Madhya Pradesh",
+            },
+        )
+        assert reg.status_code == 201
+        r_data = reg.json()
+        acct_id = r_data["institutional_account_id"]
+        fac_id = r_data["facility_id"]
+        inst_headers = {"Authorization": f"Bearer {r_data['access_token']}"}
+
+        settings = get_settings()
+        adm_tok = client.post(
+            "/api/v1/auth/login",
+            json={
+                "email": settings.admin_bootstrap_email,
+                "password": settings.admin_bootstrap_password,
+            },
+        ).json()["access_token"]
+        adm_headers = {"Authorization": f"Bearer {adm_tok}"}
+
+        assert (
+            client.post(
+                f"/api/v1/admin/institutions/{acct_id}/approve",
+                headers=adm_headers,
+                json={"decision": "approved", "notes": "Approved"},
+            ).status_code
+            == 200
+        )
+
+        # Select PRO_999 plan -> creates ₹999 invoice
+        sel = client.post(
+            "/api/v1/institution/subscription/select",
+            headers=inst_headers,
+            json={"plan_code": "PRO_999"},
+        )
+        assert sel.status_code == 200
+        portal = client.get("/api/v1/institution/portal", headers=inst_headers).json()
+        inv_id = portal["invoices"][0]["id"]
+        assert portal["invoices"][0]["amount_inr"] == 999
+        assert portal["invoices"][0]["status"] == "pending_integration"
+
+        # Pay institutional invoice via sandbox Razorpay-compatible flow
+        order = client.post(
+            "/api/v1/payments/create-order",
+            headers=inst_headers,
+            json={"target_type": "institutional_invoice", "reference_id": inv_id},
+        ).json()
+        assert order["amount_inr"] == 999
+        pay_id = f"pay_inst_{uuid.uuid4().hex[:8]}"
+        sig = compute_razorpay_signature(order["order_id"], pay_id, SANDBOX_SIGNING_SECRET)
+        ver = client.post(
+            "/api/v1/payments/verify",
+            headers=inst_headers,
+            json={"order_id": order["order_id"], "payment_id": pay_id, "signature": sig},
+        )
+        assert ver.status_code == 200
+        assert ver.json()["status"] == "paid"
+
+        portal_after = client.get("/api/v1/institution/portal", headers=inst_headers).json()
+        assert portal_after["invoices"][0]["status"] == "paid"
+
+        # Facility detail view increments aggregated profile_views
+        assert client.get(f"/api/v1/facilities/{fac_id}").status_code == 200
+        portal_views = client.get("/api/v1/institution/portal", headers=inst_headers).json()
+        assert portal_views["analytics"]["profile_views"] >= 1
+
+        # Admin B2B2C analytics includes sponsorship quota & invoice counts cleanly
+        biz = client.get("/api/v1/admin/business-analytics", headers=adm_headers)
+        assert biz.status_code == 200
+        b_data = biz.json()
+        assert b_data["sponsored_quota_total"] >= 500
+        assert b_data["paid_invoices_count"] >= 1
+        assert b_data["actual_revenue_inr"] == 0

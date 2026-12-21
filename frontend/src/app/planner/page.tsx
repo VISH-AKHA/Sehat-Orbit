@@ -49,6 +49,7 @@ export default function PlannerPage() {
   const [disclaimer, setDisclaimer] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notifyMsg, setNotifyMsg] = useState<string | null>(null);
 
   const [apptFilter, setApptFilter] = useState<"upcoming" | "past">("upcoming");
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
@@ -189,6 +190,22 @@ export default function PlannerPage() {
       body: JSON.stringify({ is_completed: !rem.is_completed }),
     });
     await loadPlanner();
+  };
+
+  const handleNotifyReminder = async (rem: Reminder) => {
+    setNotifyMsg(null);
+    const res = await fetch(`${API_BASE}/planner/reminders/${rem.id}/notify`, {
+      method: "POST",
+      credentials: "include",
+    });
+    const data = await res.json();
+    setNotifyMsg(
+      res.ok
+        ? data.sent
+          ? `Email notification sent for "${rem.title}".`
+          : data.detail || "Reminder saved locally (SMTP not configured)."
+        : data.detail || "Could not trigger notification."
+    );
   };
 
   if (isHydrated && !user) {
@@ -541,6 +558,12 @@ export default function PlannerPage() {
               </button>
             </form>
 
+            {notifyMsg && (
+              <div className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900">
+                {notifyMsg}
+              </div>
+            )}
+
             {reminders.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
                 No reminders yet. Add a diagnostic test or follow-up reminder above.
@@ -563,14 +586,28 @@ export default function PlannerPage() {
                       className="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600"
                     />
                     <div className="flex-1 space-y-0.5">
-                      <div
-                        className={`text-sm font-bold ${
-                          rem.is_completed
-                            ? "text-slate-500 line-through"
-                            : "text-slate-900"
-                        }`}
-                      >
-                        {rem.title}
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          className={`text-sm font-bold ${
+                            rem.is_completed
+                              ? "text-slate-500 line-through"
+                              : "text-slate-900"
+                          }`}
+                        >
+                          {rem.title}
+                        </div>
+                        {!rem.is_completed && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleNotifyReminder(rem);
+                            }}
+                            className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:bg-teal-50 hover:text-teal-800"
+                          >
+                            {isHi ? "ईमेल सूचना" : "Notify"}
+                          </button>
+                        )}
                       </div>
                       <div className="text-[11px] text-slate-500">
                         {rem.reminder_type.replace("_", " ")} •{" "}

@@ -155,12 +155,24 @@ def _call_live_llm(
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{settings.llm_model}:generateContent?key={api_key}"
         )
-        prompt_text = f"{system_prompt}\n\nUser: {req.message}"
+        contents = []
+        for turn in req.history[-6:]:
+            role = "model" if turn.role == "assistant" else "user"
+            contents.append({"role": role, "parts": [{"text": turn.content}]})
+        contents.append({"role": "user", "parts": [{"text": req.message}]})
+
         with httpx.Client(timeout=15.0) as client:
             resp = client.post(
                 url,
                 headers={"Content-Type": "application/json"},
-                json={"contents": [{"parts": [{"text": prompt_text}]}]},
+                json={
+                    "system_instruction": {"parts": [{"text": system_prompt}]},
+                    "contents": contents,
+                    "generationConfig": {
+                        "temperature": 0.3,
+                        "maxOutputTokens": 400,
+                    },
+                },
             )
             resp.raise_for_status()
             data = resp.json()

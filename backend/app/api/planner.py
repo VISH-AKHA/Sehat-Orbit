@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.security import require_patient_or_caregiver
+from app.services.notification_service import send_planner_email_notification
 from app.schemas.referral_planner import (
     AppointmentCreate,
     AppointmentOut,
@@ -72,3 +73,19 @@ def edit_reminder(
     current_user: dict = Depends(require_patient_or_caregiver),
 ) -> ReminderOut:
     return ReminderOut(**update_reminder(current_user["id"], reminder_id, payload))
+
+
+@router.post("/reminders/{reminder_id}/notify")
+def notify_reminder(
+    reminder_id: str,
+    current_user: dict = Depends(require_patient_or_caregiver),
+) -> dict:
+    overview = get_planner_overview(current_user["id"])
+    match = next((r for r in overview["reminders"] if r["id"] == reminder_id), None)
+    if not match:
+        raise HTTPException(status_code=404, detail="Reminder not found.")
+    return send_planner_email_notification(
+        user_id=current_user["id"],
+        subject=f"Sehat Orbit Reminder: {match['title']}",
+        body_text=f"Reminder: {match['title']}\nDue at: {match['due_at']}\n\nOpen Sehat Orbit Planner to update status.",
+    )

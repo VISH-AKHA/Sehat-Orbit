@@ -536,3 +536,55 @@ def update_enquiry_status(user_id: str, enquiry_id: str, new_status: str) -> dic
         return dict(updated)
     finally:
         conn.close()
+
+
+def record_facility_engagement(facility_ids: List[str], metric: str) -> None:
+    """Increment strictly aggregated institutional engagement counters (no patient PII)."""
+    if not facility_ids or metric not in {
+        "profile_views",
+        "discovery_impressions",
+        "referral_clicks",
+    }:
+        return
+    init_db()
+    now = datetime.now(timezone.utc).isoformat()
+    period = datetime.now(timezone.utc).strftime("%Y-%m")
+    conn = get_connection()
+    try:
+        for fid in facility_ids:
+            existing = conn.execute(
+                "SELECT id FROM institutional_analytics WHERE facility_id = ? AND period_month = ?",
+                (fid, period),
+            ).fetchone()
+            if existing:
+                conn.execute(
+                    f"UPDATE institutional_analytics SET {metric} = {metric} + 1, updated_at = ? WHERE id = ?",
+                    (now, existing["id"]),
+                )
+            else:
+                cols = {
+                    "profile_views": 1 if metric == "profile_views" else 0,
+                    "discovery_impressions": 1 if metric == "discovery_impressions" else 0,
+                    "referral_clicks": 1 if metric == "referral_clicks" else 0,
+                }
+                conn.execute(
+                    """
+                    INSERT INTO institutional_analytics (
+                        id, facility_id, period_month, profile_views, discovery_impressions, referral_clicks, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        f"ana-{uuid.uuid4().hex[:10]}",
+                        fid,
+                        period,
+                        cols["profile_views"],
+                        cols["discovery_impressions"],
+                        cols["referral_clicks"],
+                        now,
+                    ),
+                )
+        conn.commit()
+    except Exception:
+        pass
+    finally:
+        conn.close()

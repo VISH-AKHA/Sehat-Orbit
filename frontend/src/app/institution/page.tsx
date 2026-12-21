@@ -66,6 +66,16 @@ interface PortalData {
     status: string;
     issued_at: string;
   }>;
+  payment_transactions?: Array<{
+    id: string;
+    reference_id?: string | null;
+    amount_inr: number;
+    status: string;
+    gateway_provider: string;
+    gateway_order_id?: string | null;
+    is_simulated?: number;
+    created_at: string;
+  }>;
   analytics: {
     period_month: string;
     profile_views: number;
@@ -248,6 +258,26 @@ export default function InstitutionPortalPage() {
       res.ok
         ? "Facility details updated."
         : data.detail || "Could not update facility."
+    );
+    if (res.ok) await loadPortal();
+  };
+
+  const handlePayInvoice = async (invoiceId: string) => {
+    setPortalMsg(null);
+    const res = await fetch(`${API_BASE}/payments/create-order`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        target_type: "institutional_invoice",
+        reference_id: invoiceId,
+      }),
+    });
+    const data = await res.json();
+    setPortalMsg(
+      res.ok
+        ? `Payment order ${data.order_id} created (₹${data.amount_inr}, ${data.mode}).`
+        : data.detail || "Unable to create payment order."
     );
     if (res.ok) await loadPortal();
   };
@@ -808,14 +838,27 @@ export default function InstitutionPortalPage() {
                   {portal.invoices.map((inv) => (
                     <div
                       key={inv.id}
-                      className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2"
                     >
                       <span>
                         <strong>{inv.invoice_number}</strong> — ₹{inv.amount_inr}
                       </span>
-                      <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold">
-                        {inv.status}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold">
+                          {inv.status}
+                        </span>
+                        {inv.status === "pending_integration" &&
+                          isApproved &&
+                          portal.staff_role === "owner" && (
+                            <button
+                              type="button"
+                              onClick={() => handlePayInvoice(inv.id)}
+                              className="rounded-lg bg-teal-700 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-teal-800"
+                            >
+                              {isHi ? "सैंडबॉक्स भुगतान ऑर्डर" : "Create Payment Order"}
+                            </button>
+                          )}
+                      </div>
                     </div>
                   ))}
                 </div>

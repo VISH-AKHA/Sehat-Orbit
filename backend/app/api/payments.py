@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Header, Request
 
 from app.core.security import get_current_user
 from app.schemas.payment import (
@@ -10,6 +10,7 @@ from app.schemas.payment import (
 from app.services.payment_service import (
     cancel_or_fail_payment,
     create_payment_order,
+    handle_razorpay_webhook,
     verify_payment_signature,
 )
 
@@ -47,3 +48,13 @@ def cancel_payment(
 ) -> dict:
     ip = request.client.host if request.client else "unknown"
     return cancel_or_fail_payment(current_user["id"], order_id, payload.status, ip)
+
+
+@router.post("/webhook")
+async def razorpay_webhook(
+    request: Request,
+    x_razorpay_signature: str = Header("", alias="X-Razorpay-Signature"),
+) -> dict:
+    raw_body = await request.body()
+    ip = request.client.host if request.client else "unknown"
+    return handle_razorpay_webhook(raw_body, x_razorpay_signature, ip)

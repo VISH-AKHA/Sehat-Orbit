@@ -12,7 +12,7 @@ class PaymentOrderResponse(BaseModel):
     order_id: str
     amount_inr: int
     currency: str = "INR"
-    mode: Literal["sandbox_test", "live_razorpay"]
+    mode: Literal["sandbox_test", "razorpay_test"]
     is_simulated: bool
     key_id: Optional[str] = None
     status: str

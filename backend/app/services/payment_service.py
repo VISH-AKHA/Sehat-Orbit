@@ -78,27 +78,40 @@ def create_payment_order(
         if existing_paid:
             raise HTTPException(status_code=409, detail="Duplicate payment prevented.")
 
-        use_live = (
-            settings.payment_mode.lower() == "live"
-            and bool(settings.razorpay_key_id.strip())
+        if settings.razorpay_key_id.strip().startswith("rzp_live_"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only Razorpay Test Mode (rzp_test_*) or sandbox mode is permitted.",
+            )
+
+        use_razorpay_test = (
+            settings.payment_mode.lower() in {"test", "razorpay_test"}
+            and settings.razorpay_key_id.strip().startswith("rzp_test_")
             and bool(settings.razorpay_key_secret.strip())
         )
 
-        if use_live:
-            with httpx.Client(timeout=15.0) as client:
-                resp = client.post(
-                    "https://api.razorpay.com/v1/orders",
-                    auth=(settings.razorpay_key_id, settings.razorpay_key_secret),
-                    json={
-                        "amount": amount_inr * 100,
-                        "currency": "INR",
-                        "receipt": req.reference_id[:40],
-                    },
+        if use_razorpay_test:
+            try:
+                with httpx.Client(timeout=15.0) as client:
+                    resp = client.post(
+                        "https://api.razorpay.com/v1/orders",
+                        auth=(settings.razorpay_key_id, settings.razorpay_key_secret),
+                        json={
+                            "amount": amount_inr * 100,
+                            "currency": "INR",
+                            "receipt": req.reference_id[:40],
+                        },
+                    )
+                    resp.raise_for_status()
+                    order_id = resp.json()["id"]
+            except httpx.HTTPError as exc:
+                record_audit_log("payment_order_create", "gateway_error", user_id=user_id, ip_address=ip_address, detail=str(exc)[:120])
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Razorpay Test gateway unreachable or rate-limited; try again.",
                 )
-                resp.raise_for_status()
-                order_id = resp.json()["id"]
-            mode = "live_razorpay"
-            provider = "razorpay"
+            mode = "razorpay_test"
+            provider = "razorpay_test"
             is_simulated = False
             key_id = settings.razorpay_key_id
         else:
@@ -272,3 +285,81 @@ def cancel_or_fail_payment(
         conn.close()
     record_audit_log(f"payment_{new_status}", "success", user_id=user_id, ip_address=ip_address, detail=order_id)
     return {"status": new_status, "order_id": order_id}
+
+
+def handle_razorpay_webhook(
+    raw_body: bytes, signature: str, ip_address: Optional[str]
+) -> dict:
+    """Verify X-Razorpay-Signature HMAC-SHA256 and reconcile order state idempotently."""
+    import json
+
+    init_db()
+    settings = get_settings()
+    secret = settings.razorpay_webhook_secret.strip() or SANDBOX_SIGNING_SECRET
+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    if not signature or not hmac.compare_digest(expected, signature.strip()):
+        record_audit_log("payment_webhook", "invalid_signature", ip_address=ip_address)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid webhook signature.",
+        )
+
+    try:
+        event_payload = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Malformed webhook JSON.")
+
+    event = event_payload.get("event", "")
+    entity = (
+        event_payload.get("payload", {})
+        .get("payment", {})
+        .get("entity", {})
+    )
+    order_id = entity.get("order_id") or ""
+    payment_id = entity.get("id") or ""
+    if not order_id:
+        return {"received": True, "ignored": True, "event": event}
+
+    now = datetime.now(timezone.utc).isoformat()
+    conn = get_connection()
+    try:
+        txn = conn.execute(
+            "SELECT * FROM payment_transactions WHERE gateway_order_id = ?",
+            (order_id,),
+        ).fetchone()
+        if not txn:
+            return {"received": True, "ignored": True, "reason": "unknown_order"}
+
+        if event in {"payment.captured", "order.paid"} and txn["status"] != "paid":
+            conn.execute(
+                """
+                UPDATE payment_transactions SET
+                    status = 'paid',
+                    gateway_payment_id = COALESCE(?, gateway_payment_id),
+                    updated_at = ?
+                WHERE id = ?
+                """,
+                (payment_id or None, now, txn["id"]),
+            )
+            if txn["transaction_type"] == "patient_guidance_session" and txn["reference_id"]:
+                conn.execute(
+                    "UPDATE patient_guidance_sessions SET payment_status = 'paid' WHERE id = ?",
+                    (txn["reference_id"],),
+                )
+            elif txn["reference_id"]:
+                conn.execute(
+                    "UPDATE invoices SET status = 'paid' WHERE id = ?",
+                    (txn["reference_id"],),
+                )
+            conn.commit()
+        elif event == "payment.failed" and txn["status"] != "paid":
+            conn.execute(
+                "UPDATE payment_transactions SET status = 'failed', updated_at = ? WHERE id = ?",
+                (now, txn["id"]),
+            )
+            conn.commit()
+    finally:
+        conn.close()
+
+    record_audit_log("payment_webhook", "processed", ip_address=ip_address, detail=f"{event}:{order_id}")
+    return {"received": True, "event": event, "order_id": order_id}

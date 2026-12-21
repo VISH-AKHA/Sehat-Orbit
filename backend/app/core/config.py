@@ -33,10 +33,19 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "gemini-2.5-flash"
 
-    # Payment Gateway (Razorpay Sandbox/Live - optional)
+    # Payment Gateway (Razorpay Test Mode / Sandbox)
     payment_mode: str = "sandbox"
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+
+    # Optional SMTP Email Notifications for Appointments & Reminders
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_use_tls: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,4 +1,5 @@
 from typing import Optional
+import httpx
 from fastapi import APIRouter, HTTPException, Query
 from app.schemas.facility import (
     FacilityCompareRequest,
@@ -12,6 +13,7 @@ from app.services.facility_service import (
     get_filter_metadata,
     search_facilities,
 )
+from app.services.institution_service import record_facility_engagement
 
 router = APIRouter(prefix="/facilities", tags=["Facilities"])
 
@@ -47,6 +49,9 @@ def list_facilities(
         emergency_only=emergency_only,
         search=search,
     )
+    record_facility_engagement(
+        [item["id"] for item in items[:20]], "discovery_impressions"
+    )
     return FacilityListResponse(
         items=[FacilityOut(**item) for item in items],
         total=len(items),
@@ -57,6 +62,58 @@ def list_facilities(
 @router.get("/meta/filters", response_model=FacilityFilterMeta)
 def facility_filter_metadata() -> FacilityFilterMeta:
     return FacilityFilterMeta(**get_filter_metadata())
+
+
+_LOCAL_GEOCODE_FALLBACK = {
+    "bhopal": (23.2599, 77.4126, "Bhopal, Madhya Pradesh"),
+    "kolar road": (23.1731, 77.4203, "Kolar Road, Bhopal, Madhya Pradesh"),
+    "mp nagar": (23.2332, 77.4343, "MP Nagar, Bhopal, Madhya Pradesh"),
+    "bairagarh": (23.2719, 77.3338, "Bairagarh, Bhopal, Madhya Pradesh"),
+    "sehore": (23.2030, 77.0844, "Sehore, Madhya Pradesh"),
+    "raisen": (23.3315, 77.7897, "Raisen, Madhya Pradesh"),
+    "vidisha": (23.5251, 77.8081, "Vidisha, Madhya Pradesh"),
+    "narmadapuram": (22.7519, 77.7289, "Narmadapuram, Madhya Pradesh"),
+    "varanasi": (25.3176, 82.9739, "Varanasi, Uttar Pradesh"),
+    "lucknow": (26.8467, 80.9462, "Lucknow, Uttar Pradesh"),
+    "delhi": (28.6139, 77.2090, "New Delhi, Delhi"),
+}
+
+
+@router.get("/geocode")
+def geocode_location(q: str = Query(..., min_length=2, max_length=120)) -> dict:
+    """Resolve an Indian city/locality via OpenStreetMap Nominatim with local fallback."""
+    cleaned = q.strip()
+    try:
+        with httpx.Client(timeout=6.0) as client:
+            resp = client.get(
+                "https://nominatim.openstreetmap.org/search",
+                params={"q": f"{cleaned}, India", "format": "json", "limit": 1},
+                headers={"User-Agent": "SehatOrbit/1.0 (healthcare-discovery)"},
+            )
+            resp.raise_for_status()
+            rows = resp.json()
+            if rows:
+                return {
+                    "query": cleaned,
+                    "lat": float(rows[0]["lat"]),
+                    "lng": float(rows[0]["lon"]),
+                    "display_name": rows[0].get("display_name", cleaned),
+                    "source": "openstreetmap_nominatim",
+                }
+    except Exception:
+        pass
+
+    low = cleaned.lower()
+    for key, (lat, lng, label) in _LOCAL_GEOCODE_FALLBACK.items():
+        if key in low:
+            return {
+                "query": cleaned,
+                "lat": lat,
+                "lng": lng,
+                "display_name": label,
+                "source": "local_fallback",
+            }
+    raise HTTPException(status_code=404, detail="Location could not be geocoded.")
 
 
 @router.post("/compare", response_model=FacilityCompareResponse)
@@ -82,4 +139,5 @@ def facility_detail(
     item = get_facility_by_id(facility_id, lat=lat, lng=lng)
     if not item:
         raise HTTPException(status_code=404, detail="Facility not found")
+    record_facility_engagement([facility_id], "profile_views")
     return FacilityOut(**item)
