@@ -25,6 +25,8 @@ class FacilityOut(BaseModel):
     opening_hours: Optional[str] = None
     is_verified: bool
     is_demo: bool
+    source_url: Optional[str] = None
+    last_verified_date: Optional[str] = None
     distance_km: Optional[float] = None
     recommendation_reason: Optional[str] = None
 

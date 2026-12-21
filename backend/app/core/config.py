@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "gemini-2.5-flash"
 
+    # Payment Gateway (Razorpay Sandbox/Live - optional)
+    payment_mode: str = "sandbox"
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

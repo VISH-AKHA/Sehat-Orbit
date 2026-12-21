@@ -49,7 +49,8 @@ const BHOPAL_AREAS = [
 ];
 
 export default function DiscoverPage() {
-  const { profile, isHydrated } = useApp();
+  const { profile, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   const [areaType, setAreaType] = useState<AreaType>("rural");
   const [district, setDistrict] = useState<string>("Bhopal");
@@ -242,7 +243,9 @@ export default function DiscoverPage() {
               Healthcare Discovery Engine
             </span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              Find Hospitals, PHCs, Clinics &amp; Doctors
+              {isHi
+                ? "अस्पताल, PHC, क्लिनिक और डॉक्टर खोजें"
+                : "Find Hospitals, PHCs, Clinics & Doctors"}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
               {areaType === "rural"
@@ -263,7 +266,7 @@ export default function DiscoverPage() {
                 }`}
               >
                 <Trees className="h-3.5 w-3.5" />
-                Rural
+                {isHi ? "ग्रामीण" : "Rural"}
               </button>
               <button
                 type="button"
@@ -275,7 +278,7 @@ export default function DiscoverPage() {
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
-                Urban
+                {isHi ? "शहरी" : "Urban"}
               </button>
             </div>
 
@@ -285,7 +288,7 @@ export default function DiscoverPage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-teal-700 shadow-sm hover:bg-teal-50"
             >
               <MapPin className="h-3.5 w-3.5" />
-              Use GPS Location
+              {isHi ? "GPS स्थान उपयोग करें" : "Use GPS Location"}
             </button>
           </div>
         </div>
@@ -294,7 +297,10 @@ export default function DiscoverPage() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div>
-            <strong>Demo Dataset Notice:</strong> {disclaimer}
+            <strong>{isHi ? "डेमो डेटा सूचना:" : "Demo Dataset Notice:"}</strong>{" "}
+            {isHi
+              ? "यह सूची प्रदर्शन के लिए है; दिखाए गए डॉक्टर, शुल्क और उपलब्धता सत्यापित वास्तविक डेटा नहीं हैं।"
+              : disclaimer}
           </div>
         </div>
 
@@ -330,14 +336,14 @@ export default function DiscoverPage() {
           <div className="mb-3 flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
               <Filter className="h-3.5 w-3.5" />
-              Filters
+              {isHi ? "फ़िल्टर" : "Filters"}
             </span>
             <button
               type="button"
               onClick={resetFilters}
               className="text-xs font-bold text-teal-700 hover:underline"
             >
-              Reset All
+              {isHi ? "सभी रीसेट करें" : "Reset All"}
             </button>
           </div>
 
@@ -348,7 +354,7 @@ export default function DiscoverPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search doctor, hospital, PHC..."
+                placeholder={isHi ? "डॉक्टर, अस्पताल, PHC खोजें..." : "Search doctor, hospital, PHC..."}
                 aria-label="Search facilities"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
               />
@@ -365,7 +371,7 @@ export default function DiscoverPage() {
               aria-label="Filter by city or district"
               className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              <option value="">All Cities / Districts</option>
+              <option value="">{isHi ? "सभी शहर / ज़िले" : "All Cities / Districts"}</option>
               {(
                 meta?.districts || [
                   "Bhopal",
@@ -391,7 +397,7 @@ export default function DiscoverPage() {
                 aria-label="Filter by Bhopal area"
                 className="rounded-xl border border-teal-200 bg-teal-50/40 px-3 py-2 text-xs font-medium text-teal-900 focus:border-teal-600 focus:bg-white focus:outline-none"
               >
-                <option value="">All Bhopal Areas</option>
+                <option value="">{isHi ? "भोपाल के सभी क्षेत्र" : "All Bhopal Areas"}</option>
                 {BHOPAL_AREAS.map((area) => (
                   <option key={area} value={area}>
                     {area}
@@ -406,16 +412,16 @@ export default function DiscoverPage() {
               aria-label="Filter by facility type"
               className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              <option value="">All Facility Types</option>
+              <option value="">{isHi ? "सभी प्रकार के केंद्र" : "All Facility Types"}</option>
               <option value="ayushman_arogya_mandir">
-                Ayushman Arogya Mandir
+                {isHi ? "आयुष्मान आरोग्य मंदिर" : "Ayushman Arogya Mandir"}
               </option>
-              <option value="phc">PHC (Primary Health Centre)</option>
-              <option value="chc">CHC (Community Health Centre)</option>
-              <option value="hospital">Hospital</option>
-              <option value="clinic">Clinic</option>
-              <option value="diagnostic_centre">Diagnostic Centre</option>
-              <option value="doctor">Individual Doctor</option>
+              <option value="phc">{isHi ? "PHC (प्राथमिक स्वास्थ्य केंद्र)" : "PHC (Primary Health Centre)"}</option>
+              <option value="chc">{isHi ? "CHC (सामुदायिक स्वास्थ्य केंद्र)" : "CHC (Community Health Centre)"}</option>
+              <option value="hospital">{isHi ? "अस्पताल" : "Hospital"}</option>
+              <option value="clinic">{isHi ? "क्लिनिक" : "Clinic"}</option>
+              <option value="diagnostic_centre">{isHi ? "डायग्नोस्टिक सेंटर" : "Diagnostic Centre"}</option>
+              <option value="doctor">{isHi ? "व्यक्तिगत डॉक्टर" : "Individual Doctor"}</option>
             </select>
 
             <select
@@ -424,7 +430,7 @@ export default function DiscoverPage() {
               aria-label="Filter by specialty"
               className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              <option value="">All Specialties</option>
+              <option value="">{isHi ? "सभी विशेषज्ञताएं" : "All Specialties"}</option>
               {(meta?.specialties || []).map((sp) => (
                 <option key={sp} value={sp}>
                   {sp}
@@ -438,7 +444,7 @@ export default function DiscoverPage() {
               aria-label="Filter by available service"
               className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              <option value="">All Available Services</option>
+              <option value="">{isHi ? "सभी उपलब्ध सेवाएं" : "All Available Services"}</option>
               {(meta?.services || []).map((sv) => (
                 <option key={sv} value={sv}>
                   {sv}
@@ -452,10 +458,10 @@ export default function DiscoverPage() {
               aria-label="Filter by consultation fee"
               className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
             >
-              <option value="">Any Consultation Fee</option>
-              <option value="0">Free Only (₹0)</option>
-              <option value="300">Up to ₹300</option>
-              <option value="600">Up to ₹600</option>
+              <option value="">{isHi ? "कोई भी परामर्श शुल्क" : "Any Consultation Fee"}</option>
+              <option value="0">{isHi ? "केवल मुफ़्त (₹0)" : "Free Only (₹0)"}</option>
+              <option value="300">{isHi ? "₹300 तक" : "Up to ₹300"}</option>
+              <option value="600">{isHi ? "₹600 तक" : "Up to ₹600"}</option>
             </select>
 
             <select
@@ -466,12 +472,18 @@ export default function DiscoverPage() {
               className="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs disabled:opacity-50 focus:border-teal-600 focus:bg-white focus:outline-none"
             >
               <option value="">
-                {userLat != null ? "Any Distance" : "Enable GPS for Distance"}
+                {userLat != null
+                  ? isHi
+                    ? "कोई भी दूरी"
+                    : "Any Distance"
+                  : isHi
+                    ? "दूरी के लिए GPS चालू करें"
+                    : "Enable GPS for Distance"}
               </option>
-              <option value="5">Within 5 km</option>
-              <option value="15">Within 15 km</option>
-              <option value="30">Within 30 km</option>
-              <option value="60">Within 60 km</option>
+              <option value="5">{isHi ? "5 किमी के भीतर" : "Within 5 km"}</option>
+              <option value="15">{isHi ? "15 किमी के भीतर" : "Within 15 km"}</option>
+              <option value="30">{isHi ? "30 किमी के भीतर" : "Within 30 km"}</option>
+              <option value="60">{isHi ? "60 किमी के भीतर" : "Within 60 km"}</option>
             </select>
 
             <div className="flex items-center gap-4 px-1 text-xs font-semibold text-slate-700">
@@ -482,7 +494,7 @@ export default function DiscoverPage() {
                   onChange={(e) => setAyushmanOnly(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-teal-700"
                 />
-                Ayushman
+                {isHi ? "आयुष्मान" : "Ayushman"}
               </label>
               <label className="flex cursor-pointer items-center gap-1.5">
                 <input
@@ -491,7 +503,7 @@ export default function DiscoverPage() {
                   onChange={(e) => setEmergencyOnly(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-rose-600"
                 />
-                Emergency
+                {isHi ? "आपातकालीन" : "Emergency"}
               </label>
             </div>
           </div>

@@ -31,9 +31,16 @@ const STATES = [
 ];
 
 export default function SchemesPage() {
-  const { profile, isHydrated } = useApp();
+  const { profile, isHydrated, uiLanguage, setUiLanguage } = useApp();
 
-  const [lang, setLang] = useState<"en" | "hi">("en");
+  const lang = uiLanguage;
+  const setLang = (next: "en" | "hi" | ((prev: "en" | "hi") => "en" | "hi")) => {
+    if (typeof next === "function") {
+      setUiLanguage(next(uiLanguage));
+    } else {
+      setUiLanguage(next);
+    }
+  };
   const [search, setSearch] = useState("");
   const [stateFilter, setStateFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
@@ -59,7 +66,6 @@ export default function SchemesPage() {
 
   useEffect(() => {
     if (!isHydrated) return;
-    if (profile.preferredLanguage === "hi") setLang("hi");
     if (profile.state) setEligState(profile.state);
     if (profile.areaType) setEligArea(profile.areaType);
     if (profile.ageRange === "70_plus") setEligAge("70");

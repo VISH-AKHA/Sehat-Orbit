@@ -18,6 +18,7 @@ frontend/.env.local
 *.sqlite
 *.db
 backend/app/ml/*.joblib
+backend/uploads/
 .pytest_cache/
 *.tsbuildinfo
 

@@ -28,6 +28,7 @@ import {
   YAxis,
 } from "recharts";
 import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useApp } from "@/context/AppContext";
 
 const API_BASE =
@@ -91,7 +92,8 @@ interface AdminFacilityRow {
 }
 
 export default function AdminDashboardPage() {
-  const { user, backendHealth, isHydrated, loginUser, logoutUser } = useApp();
+  const { user, backendHealth, isHydrated, loginUser, logoutUser, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   // Admin Login Form
   const [loginEmail, setLoginEmail] = useState("");
@@ -461,7 +463,9 @@ export default function AdminDashboardPage() {
             <ShieldCheck className="h-6 w-6 text-emerald-400" />
             <div>
               <h1 className="text-base font-extrabold tracking-tight">
-                SEHAT ORBIT — Admin &amp; Data Quality Console
+                {isHi
+                  ? "सेहत ऑर्बिट — एडमिन और डेटा गुणवत्ता कंसोल"
+                  : "SEHAT ORBIT — Admin & Data Quality Console"}
               </h1>
               <p className="text-[11px] text-slate-400">
                 Signed in as {user.email} • System:{" "}
@@ -471,6 +475,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageSwitcher compact />
             <Link
               href="/"
               className="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
@@ -494,12 +499,12 @@ export default function AdminDashboardPage() {
         <div className="flex flex-wrap gap-2">
           {(
             [
-              { id: "overview", label: "Overview & Data Quality" },
-              { id: "facilities", label: "Facilities & Verification" },
-              { id: "costs_schemes", label: "Costs & Schemes" },
-              { id: "referrals", label: "Referral Pathways" },
-              { id: "business", label: "Business Analytics" },
-              { id: "logs_roles", label: "Roles & Audit Logs" },
+              { id: "overview", label: isHi ? "अवलोकन व डेटा गुणवत्ता" : "Overview & Data Quality" },
+              { id: "facilities", label: isHi ? "सुविधाएं व सत्यापन" : "Facilities & Verification" },
+              { id: "costs_schemes", label: isHi ? "खर्च व योजनाएं" : "Costs & Schemes" },
+              { id: "referrals", label: isHi ? "रेफरल मार्ग" : "Referral Pathways" },
+              { id: "business", label: isHi ? "व्यवसाय विश्लेषण" : "Business Analytics" },
+              { id: "logs_roles", label: isHi ? "भूमिकाएं व ऑडिट लॉग" : "Roles & Audit Logs" },
             ] as const
           ).map((t) => (
             <button
@@ -1326,12 +1331,14 @@ export default function AdminDashboardPage() {
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl">
             <div className="flex items-center gap-2 text-rose-700">
               <AlertTriangle className="h-5 w-5" />
-              <h2 className="text-base font-extrabold">Confirm Deletion</h2>
+              <h2 className="text-base font-extrabold">
+                {isHi ? "हटाने की पुष्टि करें" : "Confirm Deletion"}
+              </h2>
             </div>
             <p className="mt-2 text-xs text-slate-600">
-              Are you sure you want to permanently delete{" "}
-              <strong>{confirmDelete.name}</strong>? This action is recorded in
-              the audit log.
+              {isHi
+                ? `क्या आप वाकई "${confirmDelete.name}" को स्थायी रूप से हटाना चाहते हैं? यह क्रिया ऑडिट लॉग में दर्ज होगी।`
+                : `Are you sure you want to permanently delete "${confirmDelete.name}"? This action is recorded in the audit log.`}
             </p>
             <div className="mt-5 flex gap-3">
               <button
@@ -1339,14 +1346,14 @@ export default function AdminDashboardPage() {
                 onClick={() => handleDeleteFacility(confirmDelete.id)}
                 className="flex-1 rounded-xl bg-rose-600 py-2 text-xs font-bold text-white"
               >
-                Yes, Delete
+                {isHi ? "हाँ, हटाएं" : "Yes, Delete"}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
                 className="flex-1 rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-700"
               >
-                Cancel
+                {isHi ? "रद्द करें" : "Cancel"}
               </button>
             </div>
           </div>

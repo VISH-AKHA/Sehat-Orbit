@@ -8,7 +8,8 @@ import { useApp } from "@/context/AppContext";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, profile, logoutUser, isHydrated } = useApp();
+  const { user, profile, logoutUser, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   const handleLogout = async () => {
     await logoutUser();
@@ -20,9 +21,9 @@ export default function ProfilePage() {
       <AppShell>
         <div className="mx-auto max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <Lock className="mx-auto h-8 w-8 text-teal-700" />
-          <h1 className="mt-3 text-xl font-extrabold text-slate-900">
-            Protected Patient Profile
-          </h1>
+            <h1 className="mt-3 text-xl font-extrabold text-slate-900">
+              {isHi ? "सुरक्षित मरीज़ प्रोफ़ाइल" : "Protected Patient Profile"}
+            </h1>
           <p className="mt-2 text-sm text-slate-600">
             Sign in to view or edit your saved profile, accessibility settings,
             and privacy consent.
@@ -70,7 +71,7 @@ export default function ProfilePage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
             >
               <Pencil className="h-3.5 w-3.5" />
-              Edit Profile &amp; Privacy
+              {isHi ? "प्रोफ़ाइल व गोपनीयता बदलें" : "Edit Profile & Privacy"}
             </Link>
             <button
               type="button"
@@ -78,7 +79,7 @@ export default function ProfilePage() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              {isHi ? "साइन आउट" : "Sign Out"}
             </button>
           </div>
         </div>

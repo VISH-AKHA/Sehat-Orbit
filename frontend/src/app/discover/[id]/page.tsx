@@ -32,7 +32,8 @@ const API_BASE =
 
 export default function FacilityDetailPage() {
   const params = useParams<{ id: string }>();
-  const { profile } = useApp();
+  const { profile, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
   const [facility, setFacility] = useState<Facility | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +72,7 @@ export default function FacilityDetailPage() {
           className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-700 hover:text-teal-800"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Find Healthcare
+          {isHi ? "अस्पताल खोज पर वापस जाएं" : "Back to Find Healthcare"}
         </Link>
 
         {loading ? (
@@ -255,11 +256,14 @@ export default function FacilityDetailPage() {
 
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-base font-extrabold text-slate-900">
-                Send Appointment Enquiry (Not a Confirmed Appointment)
+                {isHi
+                  ? "अपॉइंटमेंट पूछताछ भेजें (पुष्ट अपॉइंटमेंट नहीं)"
+                  : "Send Appointment Enquiry (Not a Confirmed Appointment)"}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Submit a callback enquiry to this facility. Enquiries are not
-                confirmed appointments.
+                {isHi
+                  ? "इस केंद्र को कॉलबैक पूछताछ भेजें। यह पुष्ट अपॉइंटमेंट नहीं है।"
+                  : "Submit a callback enquiry to this facility. Enquiries are not confirmed appointments."}
               </p>
               <form
                 onSubmit={async (e) => {

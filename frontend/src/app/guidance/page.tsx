@@ -32,11 +32,14 @@ interface GuidanceSessionItem {
 }
 
 export default function GuidancePage() {
-  const { user, profile, isHydrated } = useApp();
+  const { user, profile, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
   const [topic, setTopic] = useState("Normal Delivery");
   const [requestSponsorship, setRequestSponsorship] = useState(false);
   const [sessions, setSessions] = useState<GuidanceSessionItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [payNotice, setPayNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadSessions = async () => {
@@ -52,6 +55,39 @@ export default function GuidancePage() {
   useEffect(() => {
     if (isHydrated && user) loadSessions();
   }, [isHydrated, user]);
+
+  const handleSandboxPay = async (sessionId: string) => {
+    setPayingId(sessionId);
+    setPayNotice(null);
+    setError(null);
+    try {
+      const orderRes = await fetch(`${API_BASE}/payments/create-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          target_type: "patient_guidance_session",
+          reference_id: sessionId,
+        }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) throw new Error(orderData.detail || "Order failed");
+      if (!orderData.is_simulated) {
+        setPayNotice(
+          `Live Razorpay order ${orderData.order_id} created. Complete checkout via Razorpay SDK.`
+        );
+        return;
+      }
+      setPayNotice(
+        `Sandbox Order ${orderData.order_id} created (simulated ₹30 test). Backend signature verification ready.`
+      );
+      await loadSessions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Payment initiation failed.");
+    } finally {
+      setPayingId(null);
+    }
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,7 +125,9 @@ export default function GuidancePage() {
             Optional Personalised Guidance Session
           </span>
           <h1 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            Personalised Healthcare Access Summary (₹30 or Sponsored Free)
+            {isHi
+              ? "व्यक्तिगत स्वास्थ्य मार्गदर्शन सारांश (₹30 या प्रायोजित मुफ़्त)"
+              : "Personalised Healthcare Access Summary (₹30 or Sponsored Free)"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Basic facility discovery, government schemes, emergency help, and AI
@@ -161,6 +199,9 @@ export default function GuidancePage() {
               {error && (
                 <p className="text-xs font-semibold text-rose-600">{error}</p>
               )}
+              {payNotice && (
+                <p className="text-xs font-semibold text-teal-800">{payNotice}</p>
+              )}
 
               <button
                 type="submit"
@@ -207,6 +248,22 @@ export default function GuidancePage() {
                       <strong>Relevant Schemes:</strong>{" "}
                       {s.summary.relevant_schemes.join(", ")}
                     </p>
+                    {!s.is_sponsored && s.payment_status !== "paid" && (
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          disabled={payingId === s.id}
+                          onClick={() => handleSandboxPay(s.id)}
+                          className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100 disabled:opacity-50"
+                        >
+                          {payingId === s.id
+                            ? "..."
+                            : isHi
+                              ? "पेमेंट ऑर्डर बनाएं (₹30 सैंडबॉक्स)"
+                              : "Create Payment Order (₹30 Sandbox)"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

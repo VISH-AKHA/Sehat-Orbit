@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useApp } from "@/context/AppContext";
 
 type AuthMode = "login" | "signup" | "forgot";
@@ -24,7 +25,7 @@ const API_BASE =
 function AuthFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { registerUser, loginUser } = useApp();
+  const { registerUser, loginUser, t } = useApp();
 
   const initialMode = (searchParams.get("mode") as AuthMode) || "login";
   const [mode, setMode] = useState<AuthMode>(
@@ -51,18 +52,18 @@ function AuthFormContent() {
   const validate = (): string | null => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      return "Please enter a valid email address.";
+      return t("auth.errEmail");
     }
     if (mode === "forgot") return null;
 
     if (mode === "signup" && fullName.trim().length < 2) {
-      return "Please enter your full name (at least 2 characters).";
+      return t("auth.errName");
     }
     if (password.length < 8) {
-      return "Password must be at least 8 characters long.";
+      return t("auth.errPassword");
     }
     if (mode === "signup" && password !== confirmPassword) {
-      return "Passwords do not match.";
+      return t("auth.errMatch");
     }
     return null;
   };
@@ -114,17 +115,18 @@ function AuthFormContent() {
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-900/5">
-      <div className="mb-6 flex justify-center">
-        <Logo href="/" />
+      <div className="mb-4 flex items-center justify-between">
+        <Logo href="/" size="sm" />
+        <LanguageSwitcher compact />
       </div>
 
       {/* Mode Switcher */}
       <div className="mb-6 grid grid-cols-3 rounded-2xl bg-slate-100 p-1 text-xs font-bold">
         {(
           [
-            { id: "login", label: "Login" },
-            { id: "signup", label: "Sign Up" },
-            { id: "forgot", label: "Reset" },
+            { id: "login", label: t("auth.loginTab") },
+            { id: "signup", label: t("auth.signupTab") },
+            { id: "forgot", label: t("auth.forgotTab") },
           ] as const
         ).map((tab) => (
           <button
@@ -147,9 +149,9 @@ function AuthFormContent() {
       </div>
 
       <h1 className="text-xl font-extrabold text-slate-900">
-        {mode === "login" && "Welcome back"}
-        {mode === "signup" && "Create your Sehat Orbit account"}
-        {mode === "forgot" && "Password recovery"}
+        {mode === "login" && t("auth.welcomeBack")}
+        {mode === "signup" && t("auth.createAccount")}
+        {mode === "forgot" && t("auth.passwordRecovery")}
       </h1>
       <p className="mt-1 text-xs text-slate-500">
         {mode === "login" &&
@@ -279,9 +281,9 @@ function AuthFormContent() {
             </>
           ) : (
             <>
-              {mode === "login" && "Sign In"}
-              {mode === "signup" && "Create Account & Continue"}
-              {mode === "forgot" && "Check Reset Availability"}
+              {mode === "login" && t("auth.signInBtn")}
+              {mode === "signup" && t("auth.signUpBtn")}
+              {mode === "forgot" && t("auth.resetBtn")}
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -299,7 +301,7 @@ function AuthFormContent() {
 
       <p className="mt-4 text-center text-xs text-slate-500">
         <Link href="/" className="font-semibold text-teal-700 hover:underline">
-          ← Back to Home
+          ← {t("auth.backHome")}
         </Link>
       </p>
     </div>

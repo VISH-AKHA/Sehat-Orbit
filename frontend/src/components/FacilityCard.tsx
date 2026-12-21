@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,9 +9,10 @@ import {
   Siren,
   Star,
 } from "lucide-react";
+import { useApp } from "@/context/AppContext";
 import type { Facility } from "@/types/sehat";
 
-const TYPE_LABELS: Record<string, string> = {
+const TYPE_LABELS_EN: Record<string, string> = {
   hospital: "Hospital",
   clinic: "Clinic",
   phc: "PHC",
@@ -17,6 +20,16 @@ const TYPE_LABELS: Record<string, string> = {
   ayushman_arogya_mandir: "Ayushman Arogya Mandir",
   diagnostic_centre: "Diagnostic Centre",
   doctor: "Doctor",
+};
+
+const TYPE_LABELS_HI: Record<string, string> = {
+  hospital: "अस्पताल",
+  clinic: "क्लिनिक",
+  phc: "PHC",
+  chc: "CHC",
+  ayushman_arogya_mandir: "आयुष्मान आरोग्य मंदिर",
+  diagnostic_centre: "डायग्नोस्टिक सेंटर",
+  doctor: "डॉक्टर",
 };
 
 export function FacilityCard({
@@ -30,12 +43,20 @@ export function FacilityCard({
   isCompared?: boolean;
   onToggleCompare?: (id: string) => void;
 }) {
+  const { uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
+  const typeLabels = isHi ? TYPE_LABELS_HI : TYPE_LABELS_EN;
+
   const feeText =
     facility.consultation_fee_inr === 0
-      ? "Free (₹0)"
+      ? isHi
+        ? "निःशुल्क (₹0)"
+        : "Free (₹0)"
       : facility.consultation_fee_inr != null
         ? `₹${facility.consultation_fee_inr}`
-        : "Not listed";
+        : isHi
+          ? "उपलब्ध नहीं"
+          : "Not listed";
 
   return (
     <article
@@ -47,7 +68,7 @@ export function FacilityCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-800">
-              {TYPE_LABELS[facility.facility_type] || facility.facility_type}
+              {typeLabels[facility.facility_type] || facility.facility_type}
             </span>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
@@ -56,13 +77,21 @@ export function FacilityCard({
                   : "bg-slate-100 text-slate-700"
               }`}
             >
-              {facility.ownership}
+              {isHi
+                ? facility.ownership === "government"
+                  ? "सरकारी"
+                  : "निजी"
+                : facility.ownership}
             </span>
-            {facility.is_demo && (
+            {facility.is_demo ? (
               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
-                Demo Data
+                {isHi ? "डेमो डेटा" : "Demo Data"}
               </span>
-            )}
+            ) : facility.is_verified ? (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-300">
+                {isHi ? "सत्यापित आधिकारिक" : "Verified Official"}
+              </span>
+            ) : null}
           </div>
 
           {facility.rating != null && (
@@ -83,7 +112,7 @@ export function FacilityCard({
               {facility.address}, {facility.district}, {facility.state}
               {facility.distance_km != null && (
                 <strong className="ml-1.5 text-teal-700">
-                  ({facility.distance_km} km away)
+                  ({facility.distance_km} {isHi ? "किमी दूर" : "km away"})
                 </strong>
               )}
             </span>
@@ -110,25 +139,31 @@ export function FacilityCard({
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
           <span className="inline-flex items-center gap-1 font-semibold">
             <BadgeIndianRupee className="h-3.5 w-3.5 text-emerald-600" />
-            Fee: {feeText}
+            {isHi ? "शुल्क:" : "Fee:"} {feeText}
           </span>
           {facility.ayushman_empanelled && (
             <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Ayushman Bharat
+              {isHi ? "आयुष्मान भारत" : "Ayushman Bharat"}
             </span>
           )}
           {facility.emergency_available && (
             <span className="inline-flex items-center gap-1 font-semibold text-rose-600">
               <Siren className="h-3.5 w-3.5" />
-              Emergency
+              {isHi ? "आपातकालीन" : "Emergency"}
             </span>
           )}
         </div>
 
         <p className="text-[11px] text-slate-500">
-          <strong>Services:</strong> {facility.services.join(" • ")}
+          <strong>{isHi ? "सेवाएं:" : "Services:"}</strong>{" "}
+          {facility.services.join(" • ")}
         </p>
+        {facility.last_verified_date && (
+          <p className="text-[10px] text-slate-400">
+            {isHi ? "सत्यापित तिथि:" : "Verified:"} {facility.last_verified_date}
+          </p>
+        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
@@ -136,7 +171,7 @@ export function FacilityCard({
           href={`/discover/${facility.id}`}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-800"
         >
-          View Details &amp; Map
+          {isHi ? "विवरण और मैप देखें" : "View Details & Map"}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         {onToggleCompare && (
@@ -147,7 +182,7 @@ export function FacilityCard({
               onChange={() => onToggleCompare(facility.id)}
               className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700"
             />
-            Compare
+            {isHi ? "तुलना करें" : "Compare"}
           </label>
         )}
       </div>

@@ -10,9 +10,11 @@ from app.api.costs import router as costs_router
 from app.api.facilities import router as facilities_router
 from app.api.health import router as health_router
 from app.api.institution import router as institution_router
+from app.api.payments import router as payments_router
 from app.api.planner import router as planner_router
 from app.api.profile import router as profile_router
 from app.api.referrals import router as referrals_router
+from app.api.reports import router as reports_router
 from app.api.schemes import router as schemes_router
 from app.core.config import get_settings
 from app.db.seed_admin import seed_admin_if_empty
@@ -59,6 +61,8 @@ app.include_router(planner_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(business_router, prefix="/api/v1")
 app.include_router(institution_router, prefix="/api/v1")
+app.include_router(reports_router, prefix="/api/v1")
+app.include_router(payments_router, prefix="/api/v1")
 
 
 @app.get("/")

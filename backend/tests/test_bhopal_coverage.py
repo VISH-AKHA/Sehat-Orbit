@@ -31,8 +31,11 @@ def test_bhopal_facilities_and_areas():
             assert item["state"] == "Madhya Pradesh"
             assert 22.9 <= item["lat"] <= 23.5
             assert 77.1 <= item["lng"] <= 77.7
-            assert item["is_demo"] is True
-            assert item["is_verified"] is False
+            if item["is_demo"]:
+                assert item["is_verified"] is False
+            else:
+                assert item["is_verified"] is True
+                assert item.get("source_url")
 
 
 def test_nearby_mp_districts():
@@ -50,8 +53,11 @@ def test_nearby_mp_districts():
             assert item["state"] == "Madhya Pradesh"
             assert 22.5 <= item["lat"] <= 24.0
             assert 76.8 <= item["lng"] <= 78.2
-            assert item["is_demo"] is True
-            assert item["is_verified"] is False
+            if item["is_demo"]:
+                assert item["is_verified"] is False
+            else:
+                assert item["is_verified"] is True
+                assert item.get("source_url")
 
 
 def test_bhopal_cost_estimates_all_seven_procedures():

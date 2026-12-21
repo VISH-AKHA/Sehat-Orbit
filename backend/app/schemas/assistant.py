@@ -28,3 +28,6 @@ class AssistantChatResponse(BaseModel):
     suggested_facilities: List[FacilityOut] = Field(default_factory=list)
     referenced_schemes: List[str] = Field(default_factory=list)
     emergency_numbers: List[str] = Field(default_factory=list)
+    follow_up_questions: List[str] = Field(default_factory=list)
+    recommended_specialty: Optional[str] = None
+    source_reference: Optional[str] = None

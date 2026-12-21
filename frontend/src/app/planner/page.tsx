@@ -41,7 +41,8 @@ interface Reminder {
 }
 
 export default function PlannerPage() {
-  const { user, isHydrated } = useApp();
+  const { user, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -240,7 +241,7 @@ export default function PlannerPage() {
               Personal Healthcare Planner
             </span>
             <h1 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Appointments &amp; Care Reminders
+              {isHi ? "अपॉइंटमेंट और स्वास्थ्य रिमाइंडर" : "Appointments & Care Reminders"}
             </h1>
           </div>
 
@@ -289,47 +290,53 @@ export default function PlannerPage() {
           {/* Appointments Column */}
           <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-900">
-                Appointments
-              </h2>
-              <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setApptFilter("upcoming")}
-                  className={`rounded-lg px-3 py-1 ${
-                    apptFilter === "upcoming" ? "bg-white text-teal-800 shadow-sm" : "text-slate-600"
-                  }`}
-                >
-                  Upcoming
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setApptFilter("past")}
-                  className={`rounded-lg px-3 py-1 ${
-                    apptFilter === "past" ? "bg-white text-teal-800 shadow-sm" : "text-slate-600"
-                  }`}
-                >
-                  Completed / Past
-                </button>
-              </div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  {isHi ? "अपॉइंटमेंट्स" : "Appointments"}
+                </h2>
+                <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setApptFilter("upcoming")}
+                    className={`rounded-lg px-3 py-1 ${
+                      apptFilter === "upcoming" ? "bg-white text-teal-800 shadow-sm" : "text-slate-600"
+                    }`}
+                  >
+                    {isHi ? "आगामी" : "Upcoming"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setApptFilter("past")}
+                    className={`rounded-lg px-3 py-1 ${
+                      apptFilter === "past" ? "bg-white text-teal-800 shadow-sm" : "text-slate-600"
+                    }`}
+                  >
+                    {isHi ? "पूर्ण / पिछले" : "Completed / Past"}
+                  </button>
+                </div>
             </div>
 
             <form onSubmit={handleSaveAppointment} className="grid gap-2.5 rounded-2xl bg-slate-50 p-4">
               <div className="text-xs font-bold text-slate-700">
-                {editingApptId ? "Edit Appointment" : "Add New Appointment"}
+                {editingApptId
+                  ? isHi
+                    ? "अपॉइंटमेंट संपादित करें"
+                    : "Edit Appointment"
+                  : isHi
+                    ? "नया अपॉइंटमेंट जोड़ें"
+                    : "Add New Appointment"}
               </div>
               <input
                 type="text"
                 value={apptTitle}
                 onChange={(e) => setApptTitle(e.target.value)}
-                placeholder="Title (e.g. General Checkup)"
+                placeholder={isHi ? "शीर्षक (जैसे सामान्य जांच)" : "Title (e.g. General Checkup)"}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-teal-600 focus:outline-none"
               />
               <input
                 type="text"
                 value={apptFacility}
                 onChange={(e) => setApptFacility(e.target.value)}
-                placeholder="Facility / Doctor Name"
+                placeholder={isHi ? "अस्पताल / डॉक्टर का नाम" : "Facility / Doctor Name"}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-teal-600 focus:outline-none"
               />
               <div className="grid gap-2 sm:grid-cols-2">
@@ -337,7 +344,7 @@ export default function PlannerPage() {
                   type="text"
                   value={apptPurpose}
                   onChange={(e) => setApptPurpose(e.target.value)}
-                  placeholder="Purpose (e.g. Follow-up)"
+                  placeholder={isHi ? "उद्देश्य (जैसे फॉलो-अप)" : "Purpose (e.g. Follow-up)"}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-teal-600 focus:outline-none"
                 />
                 <input
@@ -359,7 +366,13 @@ export default function PlannerPage() {
                   ) : (
                     <Plus className="h-3.5 w-3.5" />
                   )}
-                  {editingApptId ? "Update Appointment" : "Save Appointment"}
+                  {editingApptId
+                    ? isHi
+                      ? "अपॉइंटमेंट अपडेट करें"
+                      : "Update Appointment"
+                    : isHi
+                      ? "अपॉइंटमेंट सहेजें"
+                      : "Save Appointment"}
                 </button>
                 {editingApptId && (
                   <button
@@ -469,7 +482,7 @@ export default function PlannerPage() {
           {/* Reminders Column */}
           <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-extrabold text-slate-900">
-              Health &amp; Diagnostic Reminders
+              {isHi ? "स्वास्थ्य और जांच रिमाइंडर" : "Health & Diagnostic Reminders"}
             </h2>
 
             <form onSubmit={handleAddReminder} className="grid gap-2.5 rounded-2xl bg-slate-50 p-4">
@@ -524,7 +537,7 @@ export default function PlannerPage() {
                 ) : (
                   <Plus className="h-3.5 w-3.5" />
                 )}
-                Add Reminder
+                {isHi ? "रिमाइंडर जोड़ें" : "Add Reminder"}
               </button>
             </form>
 

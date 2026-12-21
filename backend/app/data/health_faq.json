@@ -1,0 +1,221 @@
+[
+  {
+    "id": "faq-fever",
+    "keywords": ["fever", "bukhar", "बुखार", "temperature", "chills", "infection"],
+    "specialty": "General Medicine / PHC",
+    "answer": {
+      "en": "Fever is usually the body's response to an infection. Stay hydrated with clean water or ORS, rest, and monitor temperature. If fever lasts more than 2–3 days or is accompanied by severe weakness, consult a General Physician or visit your nearest PHC / Ayushman Arogya Mandir.",
+      "hi": "बुखार अक्सर शरीर में किसी संक्रमण का संकेत होता है। साफ पानी या ORS पिएं, आराम करें और तापमान पर नज़र रखें। यदि बुखार 2–3 दिन से अधिक रहे या कमजोरी हो, तो नजदीकी PHC या जनरल फिजिशियन से जांच कराएं।",
+      "hinglish": "Bukhar aksar body ke kisi infection ka response hota hai. Saaf paani ya ORS lein, aaram karein aur temperature monitor karein. Agar bukhar 2-3 din se zyada rahe toh General Physician ya nazdeeki PHC mein dikhayein."
+    },
+    "follow_ups": {
+      "en": [
+        "How many days has the fever lasted?",
+        "Are there chills, body ache, or rash?",
+        "Find nearby PHCs or General Physicians"
+      ],
+      "hi": [
+        "बुखार कितने दिनों से है?",
+        "क्या ठंड लगना, शरीर दर्द या चकत्ते भी हैं?",
+        "नजदीकी PHC या जनरल फिजिशियन खोजें"
+      ],
+      "hinglish": [
+        "Bukhar kitne dino se hai?",
+        "Kya thand lagna ya body pain bhi hai?",
+        "Nazdeeki PHC ya General Physician dhundhein"
+      ]
+    }
+  },
+  {
+    "id": "faq-respiratory",
+    "keywords": ["cough", "cold", "khansi", "खांसी", "जुकाम", "sore throat", "gala"],
+    "specialty": "General Medicine / Pulmonology",
+    "answer": {
+      "en": "A mild cough or sore throat often improves with warm fluids and rest, but persistent cough (>2 weeks), high fever, or wheezing should be evaluated by a doctor or CHC/PHC (including TB screening if needed).",
+      "hi": "हल्की खांसी या गले में खराश गुनगुने पानी और आराम से बेहतर हो सकती है, लेकिन 2 सप्ताह से अधिक खांसी, तेज बुखार या घरघराहट होने पर डॉक्टर या PHC/CHC में जांच अवश्य कराएं।",
+      "hinglish": "Halki khansi ya gale ki kharash warm fluids aur rest se theek ho sakti hai, lekin agar khansi 2 hafte se zyada rahe ya tez bukhar ho toh doctor ya PHC/CHC mein checkup karwayein."
+    },
+    "follow_ups": {
+      "en": [
+        "Has the cough lasted more than 2 weeks?",
+        "Is there fever or phlegm?",
+        "Show nearby clinics and CHCs"
+      ],
+      "hi": [
+        "क्या खांसी 2 सप्ताह से अधिक समय से है?",
+        "क्या बुखार या बलगम भी आ रहा है?",
+        "नजदीकी क्लिनिक और CHC दिखाएं"
+      ],
+      "hinglish": [
+        "Kya khansi 2 hafte se zyada se hai?",
+        "Kya bukhar ya balgam bhi hai?",
+        "Nazdeeki clinics aur CHC dikhayein"
+      ]
+    }
+  },
+  {
+    "id": "faq-maternal",
+    "keywords": ["pregnant", "pregnancy", "maternal", "delivery", "garbh", "गर्भवती", "प्रसव"],
+    "specialty": "Gynecology & Obstetrics",
+    "answer": {
+      "en": "Regular antenatal (ANC) checkups help keep mother and baby safe. Under JSY and JSSK, pregnant women receive free delivery, diagnostics, medicines, and transport at government health centres. Always consult a Gynecologist or ANM/PHC for personalized care.",
+      "hi": "नियमित प्रसव-पूर्व जांच (ANC) मां और शिशु की सुरक्षा के लिए जरूरी है। JSY और JSSK योजनाओं के तहत सरकारी केंद्रों में निःशुल्क प्रसव, जांच और दवाइयां मिलती हैं।",
+      "hinglish": "Regular ANC checkups maa aur baby ke liye zaroori hain. JSY aur JSSK schemes ke tahat govt centres mein free delivery, tests aur medicines milti hain."
+    },
+    "follow_ups": {
+      "en": [
+        "Check JSY & JSSK maternal schemes",
+        "Estimate Normal vs C-Section delivery cost",
+        "Find Gynecologists or CHCs nearby"
+      ],
+      "hi": [
+        "JSY और JSSK मातृ योजनाओं की जानकारी देखें",
+        "सामान्य बनाम सिजेरियन प्रसव खर्च देखें",
+        "नजदीकी स्त्री रोग विशेषज्ञ या CHC खोजें"
+      ],
+      "hinglish": [
+        "JSY aur JSSK maternal schemes dekhein",
+        "Normal vs C-Section delivery cost check karein",
+        "Nazdeeki Gynecologist ya CHC dhundhein"
+      ]
+    }
+  },
+  {
+    "id": "faq-diabetes-bp",
+    "keywords": ["diabetes", "sugar", "bp", "blood pressure", "hypertension", "शुगर", "बीपी", "hba1c"],
+    "specialty": "General Medicine / Endocrinology / Cardiology",
+    "answer": {
+      "en": "Managing blood sugar (HbA1c/fasting glucose) and blood pressure requires regular monitoring, balanced diet, and consistent doctor follow-ups. Never stop or change prescribed medicines without consulting your doctor. Ayushman Arogya Mandirs offer free BP and sugar screening.",
+      "hi": "शुगर (HbA1c/फास्टिंग ग्लूकोज) और ब्लड प्रेशर को नियंत्रित रखने के लिए नियमित जांच, संतुलित आहार और डॉक्टर से फॉलो-अप जरूरी है। डॉक्टर से पूछे बिना कोई दवा बंद न करें। आयुष्मान आरोग्य मंदिर में निःशुल्क जांच उपलब्ध है।",
+      "hinglish": "Sugar (HbA1c) aur BP control ke liye regular checkup, balanced diet aur doctor follow-up zaroori hai. Bina doctor se puche koi dawai band na karein."
+    },
+    "follow_ups": {
+      "en": [
+        "What does HbA1c test mean?",
+        "Find diagnostic labs for blood tests",
+        "Set a follow-up test reminder"
+      ],
+      "hi": [
+        "HbA1c जांच का क्या अर्थ है?",
+        "ब्लड टेस्ट के लिए नजदीकी लैब खोजें",
+        "फॉलो-अप जांच का रिमाइंडर सेट करें"
+      ],
+      "hinglish": [
+        "HbA1c test ka kya matlab hota hai?",
+        "Blood test ke liye nazdeeki lab dhundhein",
+        "Follow-up test reminder set karein"
+      ]
+    }
+  },
+  {
+    "id": "faq-terms",
+    "keywords": ["cbc", "hemoglobin", "creatinine", "opd", "ipd", "mri", "ultrasound", "what is", "meaning", "matlab", "अर्थ"],
+    "specialty": "Diagnostics & Pathology",
+    "answer": {
+      "en": "Common medical terms: CBC (Complete Blood Count) checks red/white blood cells and platelets; Hemoglobin carries oxygen; Creatinine reflects kidney filtration; OPD means outpatient visit (no overnight stay), while IPD means inpatient admission. Share your lab report in the Medical Report Analyser for a structured summary.",
+      "hi": "सामान्य चिकित्सा शब्द: CBC रक्त कोशिकाओं (RBC, WBC, प्लेटलेट्स) की जांच है; हीमोग्लोबिन ऑक्सीजन ले जाता है; क्रिएटिनिन किडनी के कार्य को दर्शाता है; OPD का अर्थ बाह्य रोगी परामर्श है। अपनी रिपोर्ट समझने के लिए मेडिकल रिपोर्ट विश्लेषक का उपयोग करें।",
+      "hinglish": "Common medical terms: CBC blood cells check karta hai; Hemoglobin oxygen carry karta hai; Creatinine kidney function dikhata hai; OPD matlab bina admit hue doctor visit."
+    },
+    "follow_ups": {
+      "en": [
+        "Upload a report in Medical Report Analyser",
+        "Compare CBC or MRI diagnostic costs",
+        "Find diagnostic centres nearby"
+      ],
+      "hi": [
+        "मेडिकल रिपोर्ट विश्लेषक में रिपोर्ट अपलोड करें",
+        "CBC या MRI जांच का खर्च तुलना करें",
+        "नजदीकी डायग्नोस्टिक सेंटर खोजें"
+      ],
+      "hinglish": [
+        "Medical Report Analyser mein report upload karein",
+        "CBC ya MRI cost compare karein",
+        "Nazdeeki diagnostic centre dhundhein"
+      ]
+    }
+  },
+  {
+    "id": "faq-child-health",
+    "keywords": ["child", "baby", "infant", "pediatric", "vaccination", "immunization", "bacha", "बच्चा", "टीका"],
+    "specialty": "Pediatrics",
+    "source_reference": "National Health Mission / Universal Immunization Programme (nhm.gov.in)",
+    "answer": {
+      "en": "Child health essentials include timely immunizations (free at PHCs and Ayushman Arogya Mandirs under UIP), growth monitoring, clean water/ORS for diarrhea, and prompt Pediatrician evaluation for high fever, poor feeding, or fast breathing.",
+      "hi": "बच्चों के स्वास्थ्य के लिए समय पर टीकाकरण (PHC और आयुष्मान आरोग्य मंदिर में निःशुल्क), विकास की निगरानी, दस्त में ORS और तेज बुखार या सांस तेज चलने पर तुरंत बाल रोग विशेषज्ञ (Pediatrician) को दिखाना आवश्यक है।",
+      "hinglish": "Bachon ki health ke liye samay par vaccination (PHC/AAM mein free), growth monitoring, diarrhea mein ORS aur tez bukhar ya fast breathing par turant Pediatrician ko dikhana zaroori hai."
+    },
+    "follow_ups": {
+      "en": [
+        "Find nearby Pediatricians or PHCs",
+        "Check free immunization at Ayushman Arogya Mandir",
+        "Set a vaccination reminder in Health Planner"
+      ],
+      "hi": [
+        "नजदीकी बाल रोग विशेषज्ञ या PHC खोजें",
+        "आयुष्मान आरोग्य मंदिर में निःशुल्क टीकाकरण देखें",
+        "हेल्थ प्लानर में टीकाकरण रिमाइंडर सेट करें"
+      ],
+      "hinglish": [
+        "Nazdeeki Pediatrician ya PHC dhundhein",
+        "Ayushman Arogya Mandir mein free vaccination dekhein",
+        "Health Planner mein vaccination reminder set karein"
+      ]
+    }
+  },
+  {
+    "id": "faq-nutrition",
+    "keywords": ["nutrition", "diet", "anemia", "iron", "vitamin", "weakness", "poshan", "पोषण", "खून की कमी"],
+    "specialty": "General Medicine / Nutrition",
+    "source_reference": "POSHAN Abhiyaan / ICMR-NIN Dietary Guidelines (icmr.gov.in)",
+    "answer": {
+      "en": "Balanced daily nutrition includes whole grains, pulses, seasonal vegetables, fruits, and clean water. Iron-rich foods (spinach, lentils, jaggery) paired with vitamin C help prevent anemia. For persistent fatigue or suspected deficiency, ask a doctor for a CBC/hemoglobin check.",
+      "hi": "संतुलित आहार में साबुत अनाज, दालें, मौसमी सब्जियां, फल और स्वच्छ पानी शामिल करें। आयरन युक्त आहार (पालक, दाल, गुड़) और विटामिन C एनीमिया से बचाव में मदद करते हैं। लगातार थकान होने पर डॉक्टर से हीमोग्लोबिन जांच की सलाह लें।",
+      "hinglish": "Balanced diet mein anaaj, daal, hari sabziyan, fal aur saaf paani shamil karein. Iron-rich foods (palak, daal, gud) anemia se bachav mein madad karte hain. Lagatar thakan ho toh doctor se Hemoglobin test karwayein."
+    },
+    "follow_ups": {
+      "en": [
+        "Check CBC blood test cost comparison",
+        "Find nearby diagnostic labs",
+        "Learn about maternal & child nutrition schemes"
+      ],
+      "hi": [
+        "CBC ब्लड टेस्ट खर्च तुलना देखें",
+        "नजदीकी डायग्नोस्टिक लैब खोजें",
+        "मातृ एवं शिशु पोषण योजनाओं के बारे में जानें"
+      ],
+      "hinglish": [
+        "CBC blood test cost compare karein",
+        "Nazdeeki diagnostic lab dhundhein",
+        "Maternal aur child nutrition schemes dekhein"
+      ]
+    }
+  },
+  {
+    "id": "faq-preventive",
+    "keywords": ["prevent", "preventive", "screening", "checkup", "exercise", "hygiene", "बचाव", "जांच"],
+    "specialty": "Preventive Care / Ayushman Arogya Mandir",
+    "source_reference": "Ministry of Health & Family Welfare — Ayushman Arogya Mandir (ab-hwc.nhp.gov.in)",
+    "answer": {
+      "en": "Preventive healthcare includes regular BP and blood sugar screening (available free for adults 30+ at Ayushman Arogya Mandirs), handwashing, clean drinking water, physical activity, and annual checkups to catch issues early.",
+      "hi": "निवारक स्वास्थ्य देखभाल में नियमित बीपी व शुगर जांच (30+ आयु के लिए आयुष्मान आरोग्य मंदिर में निःशुल्क), हाथ धोना, स्वच्छ पेयजल, नियमित व्यायाम और समय पर जांच शामिल हैं।",
+      "hinglish": "Preventive care mein regular BP aur sugar screening (30+ ke liye Ayushman Arogya Mandir mein free), saaf paani, exercise aur annual checkups shamil hain."
+    },
+    "follow_ups": {
+      "en": [
+        "Find nearest Ayushman Arogya Mandir",
+        "Set a preventive checkup reminder",
+        "Check Ayushman Bharat eligibility"
+      ],
+      "hi": [
+        "नजदीकी आयुष्मान आरोग्य मंदिर खोजें",
+        "नियमित जांच का रिमाइंडर सेट करें",
+        "आयुष्मान भारत पात्रता जांचें"
+      ],
+      "hinglish": [
+        "Nazdeeki Ayushman Arogya Mandir dhundhein",
+        "Preventive checkup reminder set karein",
+        "Ayushman Bharat eligibility check karein"
+      ]
+    }
+  }
+]

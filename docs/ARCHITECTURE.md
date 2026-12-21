@@ -180,6 +180,7 @@ Base prefix: `/api/v1`
 | | `POST /costs/estimate` | Rule-based govt vs private cost range, Recharts breakdown, scheme guidance & connected facilities |
 | **Referrals** | `GET /referrals/pathways`, `POST /referrals/suggest` | 5-tier rural-to-urban referral pathways & emergency bypass |
 | **Care Planner** | `GET /planner`, `POST/PUT/DELETE /planner/appointments`, `POST/PUT /planner/reminders` | Protected patient appointments & care reminders |
+| **Report Analyser** | `POST /reports/upload`, `GET /reports`, `GET /reports/{id}`, `POST /reports/{id}/create-reminder`, `DELETE /reports/{id}` | Private PDF/JPG/PNG report upload, EN/HI summary, reminder creation & deletion |
 | **Schemes** | `GET /schemes`, `GET /schemes/{id}` | Search/filter verified Central & MP govt schemes |
 | | `POST /schemes/check-eligibility` | Rule-based indicative eligibility guidance (non-guaranteed) |
 | **AI Assistant** | `POST /assistant/chat` | Bilingual (EN/HI/Hinglish) chat with `safety.py` guardrails, grounded data & demo fallback |
@@ -194,6 +195,8 @@ Base prefix: `/api/v1`
 | | `GET /institution/portal`, `GET /admin/business-analytics` | Institutional portal & admin B2B2C financial analytics |
 | | `GET/POST/PUT/DELETE /admin/facilities`, `POST /admin/facilities/{id}/verify` | Facility management & verification (blocks self-verification) |
 | | `GET/POST/PUT /admin/costs`, `GET/PUT /admin/schemes`, `POST /admin/demo/toggle` | Cost, scheme & demo dataset management |
+| | `POST /reports/upload`, `GET /reports/{id}/file`, `PUT /reports/{id}/review`, `POST /reports/{id}/create-reminder`, `DELETE /reports/{id}` | Medical Report Analyser with RapidOCR + user review/confirm + private file download |
+| | `POST /payments/create-order`, `POST /payments/verify`, `POST /payments/{order_id}/cancel` | Razorpay-compatible sandbox & live payment verification (HMAC-SHA256) |
 
 ---
 

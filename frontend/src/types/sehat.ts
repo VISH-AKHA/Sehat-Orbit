@@ -78,6 +78,8 @@ export interface Facility {
   opening_hours?: string | null;
   is_verified: boolean;
   is_demo: boolean;
+  source_url?: string | null;
+  last_verified_date?: string | null;
   distance_km?: number | null;
   recommendation_reason?: string | null;
 }

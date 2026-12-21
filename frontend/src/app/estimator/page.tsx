@@ -19,7 +19,8 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
 export default function EstimatorPage() {
-  const { profile, isHydrated } = useApp();
+  const { profile, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   const [meta, setMeta] = useState<ProceduresMetaResponse | null>(null);
   const [procedure, setProcedure] = useState("Normal Delivery");
@@ -102,7 +103,7 @@ export default function EstimatorPage() {
             Healthcare Cost Intelligence
           </span>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Transparent Treatment Cost Estimator
+            {isHi ? "पारदर्शी उपचार खर्च अनुमान" : "Transparent Treatment Cost Estimator"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Compare indicative government and private procedure cost ranges
@@ -114,9 +115,10 @@ export default function EstimatorPage() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div>
-            <strong>DEMO DATA:</strong> All cost figures below are illustrative
-            rule-based demo benchmarks for planning awareness, not official
-            hospital quotations.
+            <strong>{isHi ? "डेमो डेटा (DEMO DATA):" : "DEMO DATA:"}</strong>{" "}
+            {isHi
+              ? "नीचे दिए गए सभी खर्च नियम-आधारित अनुमान हैं, आधिकारिक अस्पताल कोटेशन नहीं।"
+              : "All cost figures below are illustrative rule-based demo benchmarks for planning awareness, not official hospital quotations."}
           </div>
         </div>
 
@@ -127,7 +129,7 @@ export default function EstimatorPage() {
               htmlFor="est-proc"
               className="mb-1.5 block text-xs font-bold text-slate-700"
             >
-              Select Procedure
+              {isHi ? "प्रक्रिया चुनें" : "Select Procedure"}
             </label>
             <select
               id="est-proc"
@@ -152,7 +154,7 @@ export default function EstimatorPage() {
               htmlFor="est-city"
               className="mb-1.5 block text-xs font-bold text-slate-700"
             >
-              City / Region
+              {isHi ? "शहर / क्षेत्र" : "City / Region"}
             </label>
             <select
               id="est-city"
@@ -176,7 +178,7 @@ export default function EstimatorPage() {
                 onChange={(e) => setHasAyushman(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-teal-700"
               />
-              I have an Ayushman Bharat Card
+              {isHi ? "मेरे पास आयुष्मान भारत कार्ड है" : "I have an Ayushman Bharat Card"}
             </label>
           </div>
         </section>
@@ -200,10 +202,10 @@ export default function EstimatorPage() {
                 <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm">
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-                      Government Facility
+                      {isHi ? "सरकारी अस्पताल" : "Government Facility"}
                     </span>
                     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
-                      DEMO DATA
+                      {isHi ? "डेमो डेटा" : "DEMO DATA"}
                     </span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
@@ -225,10 +227,10 @@ export default function EstimatorPage() {
                 <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
-                      Private Facility
+                      {isHi ? "निजी अस्पताल" : "Private Facility"}
                     </span>
                     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
-                      DEMO DATA
+                      {isHi ? "डेमो डेटा" : "DEMO DATA"}
                     </span>
                   </div>
                   <div className="mt-4 flex items-baseline gap-2">
@@ -266,7 +268,9 @@ export default function EstimatorPage() {
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-extrabold text-slate-900">
-                  Indicative Cost Breakdown ({estimate.procedure_name})
+                  {isHi
+                    ? `संभावित खर्च विवरण (${estimate.procedure_name})`
+                    : `Indicative Cost Breakdown (${estimate.procedure_name})`}
                 </h2>
                 <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
                   DEMO DATA
@@ -279,7 +283,9 @@ export default function EstimatorPage() {
             {estimate.related_facilities.length > 0 && (
               <div className="space-y-3">
                 <h2 className="text-lg font-extrabold text-slate-900">
-                  Related Facilities in {estimate.selected_city} (Demo)
+                  {isHi
+                    ? `${estimate.selected_city} में संबंधित केंद्र (डेमो)`
+                    : `Related Facilities in ${estimate.selected_city} (Demo)`}
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {estimate.related_facilities.map((fac) => (

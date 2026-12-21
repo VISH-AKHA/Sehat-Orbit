@@ -56,6 +56,8 @@ def init_db() -> None:
             ("verification_notes", "TEXT NOT NULL DEFAULT ''"),
             ("submitted_by_user_id", "TEXT"),
             ("updated_at", "TEXT"),
+            ("source_url", "TEXT"),
+            ("last_verified_date", "TEXT"),
         ]:
             if col_name not in existing_cols:
                 conn.execute(f"ALTER TABLE facilities ADD COLUMN {col_name} {col_def}")
@@ -338,14 +340,33 @@ def init_db() -> None:
                 user_id TEXT,
                 institutional_account_id TEXT,
                 transaction_type TEXT NOT NULL,
+                reference_id TEXT,
                 amount_inr INTEGER NOT NULL,
                 currency TEXT NOT NULL DEFAULT 'INR',
                 status TEXT NOT NULL DEFAULT 'pending_integration',
                 gateway_provider TEXT NOT NULL DEFAULT 'not_configured',
-                created_at TEXT NOT NULL
+                gateway_order_id TEXT,
+                gateway_payment_id TEXT,
+                gateway_signature TEXT,
+                is_simulated INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT
             )
             """
         )
+        pay_cols = {
+            r[1] for r in conn.execute("PRAGMA table_info(payment_transactions)").fetchall()
+        }
+        for col_name, col_def in [
+            ("reference_id", "TEXT"),
+            ("gateway_order_id", "TEXT"),
+            ("gateway_payment_id", "TEXT"),
+            ("gateway_signature", "TEXT"),
+            ("is_simulated", "INTEGER NOT NULL DEFAULT 1"),
+            ("updated_at", "TEXT"),
+        ]:
+            if col_name not in pay_cols:
+                conn.execute(f"ALTER TABLE payment_transactions ADD COLUMN {col_name} {col_def}")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS invoices (
@@ -388,6 +409,29 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS medical_reports (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                original_filename TEXT NOT NULL,
+                stored_filename TEXT NOT NULL,
+                mime_type TEXT NOT NULL,
+                file_size_bytes INTEGER NOT NULL,
+                consent_accepted INTEGER NOT NULL DEFAULT 0,
+                report_date TEXT,
+                extracted_tests TEXT NOT NULL DEFAULT '[]',
+                follow_up_instructions TEXT,
+                follow_up_date TEXT,
+                summary_en TEXT NOT NULL,
+                summary_hi TEXT NOT NULL,
+                extraction_status TEXT NOT NULL DEFAULT 'extracted',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+            """
+        )
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_reports_user ON medical_reports(user_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_inst_acct_owner ON institutional_accounts(owner_user_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_guidance_user ON patient_guidance_sessions(user_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_rev_period ON revenue_records(period_month, is_actual)")
@@ -424,6 +468,8 @@ def row_to_facility_dict(row: sqlite3.Row) -> dict:
         "verification_notes": row["verification_notes"] if "verification_notes" in row.keys() else "",
         "submitted_by_user_id": row["submitted_by_user_id"] if "submitted_by_user_id" in row.keys() else None,
         "updated_at": row["updated_at"] if "updated_at" in row.keys() else None,
+        "source_url": row["source_url"] if "source_url" in row.keys() else None,
+        "last_verified_date": row["last_verified_date"] if "last_verified_date" in row.keys() else None,
     }
 
 

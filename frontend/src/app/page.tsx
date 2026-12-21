@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   Activity,
@@ -5,7 +7,7 @@ import {
   Bot,
   Building2,
   Calculator,
-  CalendarHeart,
+  FileSearch,
   Landmark,
   MapPin,
   ShieldAlert,
@@ -15,74 +17,88 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroIllustration } from "@/components/HeroIllustration";
-
-const FEATURES = [
-  {
-    icon: MapPin,
-    title: "Location-Based Discovery",
-    description:
-      "Find nearby PHCs, Ayushman Arogya Mandirs, diagnostic centres, clinics, and hospitals on an interactive map.",
-    accent: "bg-teal-50 text-teal-700",
-  },
-  {
-    icon: Calculator,
-    title: "Transparent Cost Estimator",
-    description:
-      "Preview realistic procedure cost ranges across rural, tier-2, and metro facilities before visiting.",
-    accent: "bg-emerald-50 text-emerald-700",
-  },
-  {
-    icon: Landmark,
-    title: "Government Schemes",
-    description:
-      "Check eligibility for Ayushman Bharat (PM-JAY) and state health schemes with required document checklists.",
-    accent: "bg-sky-50 text-sky-700",
-  },
-  {
-    icon: Bot,
-    title: "Bilingual AI & Voice Sahayak",
-    description:
-      "Ask questions in Hindi, English, or Hinglish using voice or text, protected by strict medical safety guardrails.",
-    accent: "bg-indigo-50 text-indigo-700",
-  },
-  {
-    icon: Activity,
-    title: "Rural-to-Urban Referrals",
-    description:
-      "Clear step-by-step referral pathways when a local PHC recommends secondary or tertiary specialist care.",
-    accent: "bg-amber-50 text-amber-700",
-  },
-  {
-    icon: CalendarHeart,
-    title: "Care Planner & Emergency",
-    description:
-      "Track medications, follow-ups, and access immediate emergency guidance with nearest ER discovery.",
-    accent: "bg-rose-50 text-rose-700",
-  },
-];
-
-const STEPS = [
-  {
-    step: "01",
-    title: "Quick Onboarding",
-    description:
-      "Share your rural or urban setting, preferred language (EN/HI/Hinglish), and location.",
-  },
-  {
-    step: "02",
-    title: "Discover & Compare",
-    description:
-      "Explore verified nearby facilities, compare services, and check estimated treatment costs.",
-  },
-  {
-    step: "03",
-    title: "Unlock Schemes & Pathways",
-    description:
-      "See eligible government schemes, referral options, and set personal care reminders.",
-  },
-];
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useApp } from "@/context/AppContext";
 
 export default function LandingPage() {
+  const { t, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
+
+  const features = [
+    {
+      icon: MapPin,
+      title: isHi ? "स्थान-आधारित अस्पताल खोज" : "Location-Based Discovery",
+      description: isHi
+        ? "इंटरैक्टिव मैप पर नजदीकी PHC, आयुष्मान आरोग्य मंदिर, डायग्नोस्टिक सेंटर और अस्पताल खोजें।"
+        : "Find nearby PHCs, Ayushman Arogya Mandirs, diagnostic centres, clinics, and hospitals on an interactive map.",
+      accent: "bg-teal-50 text-teal-700",
+    },
+    {
+      icon: Calculator,
+      title: isHi ? "पारदर्शी खर्च अनुमान" : "Transparent Cost Estimator",
+      description: isHi
+        ? "अस्पताल जाने से पहले सरकारी और निजी अस्पतालों के संभावित खर्च की तुलना करें।"
+        : "Preview realistic procedure cost ranges across government and private facilities before visiting.",
+      accent: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      icon: Landmark,
+      title: isHi ? "सरकारी स्वास्थ्य योजनाएं" : "Government Schemes",
+      description: isHi
+        ? "आयुष्मान भारत (PM-JAY) और राज्य योजनाओं की पात्रता व आवश्यक दस्तावेज़ जानें।"
+        : "Check eligibility for Ayushman Bharat (PM-JAY) and state health schemes with document checklists.",
+      accent: "bg-sky-50 text-sky-700",
+    },
+    {
+      icon: Bot,
+      title: isHi ? "द्विभाषी AI व वॉइस सहायक" : "Bilingual AI & Voice Sahayak",
+      description: isHi
+        ? "हिंदी, अंग्रेज़ी या हिंग्लिश में बोलकर या लिखकर सुरक्षित स्वास्थ्य मार्गदर्शन पाएं।"
+        : "Ask questions in Hindi, English, or Hinglish using voice or text, protected by medical safety guardrails.",
+      accent: "bg-indigo-50 text-indigo-700",
+    },
+    {
+      icon: FileSearch,
+      title: isHi ? "मेडिकल रिपोर्ट विश्लेषक" : "Medical Report Analyser",
+      description: isHi
+        ? "PDF या फोटो रिपोर्ट अपलोड करें, सरल भाषा में सारांश समझें और फॉलो-अप रिमाइंडर सेट करें।"
+        : "Upload PDF, JPG, or PNG reports for simple explanations and follow-up reminder scheduling.",
+      accent: "bg-amber-50 text-amber-700",
+    },
+    {
+      icon: Activity,
+      title: isHi ? "ग्रामीण-से-शहरी रेफरल मार्ग" : "Rural-to-Urban Referrals",
+      description: isHi
+        ? "PHC से जिला अस्पताल या विशेषज्ञ केंद्र तक जाने का स्पष्ट मार्गदर्शन और आपातकालीन सहायता।"
+        : "Clear step-by-step referral pathways from village PHCs to district and specialist hospitals.",
+      accent: "bg-rose-50 text-rose-700",
+    },
+  ];
+
+  const steps = [
+    {
+      step: "01",
+      title: isHi ? "त्वरित ऑनबोर्डिंग" : "Quick Onboarding",
+      description: isHi
+        ? "अपना ग्रामीण या शहरी क्षेत्र, पसंदीदा भाषा और स्थान चुनें।"
+        : "Share your rural or urban setting, preferred language, and location.",
+    },
+    {
+      step: "02",
+      title: isHi ? "खोजें और तुलना करें" : "Discover & Compare",
+      description: isHi
+        ? "नजदीकी केंद्र देखें, सुविधाओं की तुलना करें और संभावित खर्च समझें।"
+        : "Explore nearby facilities, compare services, and check estimated treatment costs.",
+    },
+    {
+      step: "03",
+      title: isHi ? "योजनाएं व रिपोर्ट समझें" : "Unlock Schemes & Reports",
+      description: isHi
+        ? "पात्र सरकारी योजनाएं जानें, रिपोर्ट का सारांश देखें और रिमाइंडर सेट करें।"
+        : "Check eligible schemes, analyse lab reports, and set personal care reminders.",
+    },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Navbar variant="public" />
@@ -90,51 +106,56 @@ export default function LandingPage() {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
             <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
-                <Sparkles className="h-3.5 w-3.5 text-teal-600" />
-                AI-Powered Healthcare Navigation for India
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                  {t("landing.badge")}
+                </div>
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
-                Better Healthcare.{" "}
-                <span className="text-teal-700">Smarter Decisions.</span> For
-                Everyone.
+              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.15rem] lg:leading-[1.14]">
+                {t("landing.heroTitle")}
               </h1>
 
               <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Sehat Orbit helps rural and urban families find verified
-                hospitals, PHCs, and Ayushman Arogya Mandirs, estimate
-                treatment costs transparently, and discover government
-                healthcare schemes in Hindi, English, or Hinglish.
+                {t("landing.heroDesc")}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              {/* Initial Language Selection */}
+              <div className="inline-flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5">
+                <span className="text-xs font-bold text-slate-700">
+                  {t("landing.chooseLang")}
+                </span>
+                <LanguageSwitcher />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/auth?mode=signup"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-teal-700/15 transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                 >
-                  Get Started Free
+                  {t("landing.ctaPrimary")}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/dashboard"
                   className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50"
                 >
-                  Explore Dashboard
+                  {t("landing.ctaSecondary")}
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 pt-4 text-xs font-semibold text-slate-500">
+              <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-slate-500">
                 <span className="flex items-center gap-1.5">
                   <ShieldAlert className="h-4 w-4 text-rose-600" />
-                  Safety-Guarded AI
+                  {isHi ? "सुरक्षित AI मार्गदर्शन" : "Safety-Guarded AI"}
                 </span>
                 <span>•</span>
-                <span>Hindi, English &amp; Hinglish</span>
+                <span>{isHi ? "हिंदी व अंग्रेज़ी" : "Hindi & English"}</span>
                 <span>•</span>
-                <span>PM-JAY &amp; State Schemes</span>
+                <span>PM-JAY</span>
               </div>
             </div>
 
@@ -143,27 +164,23 @@ export default function LandingPage() {
         </section>
 
         {/* Feature Cards */}
-        <section id="features" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-              Platform Capabilities
+              {t("landing.featuresLabel")}
             </span>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              Everything You Need to Navigate Care
+              {t("landing.featuresTitle")}
             </h2>
-            <p className="mt-3 text-base text-slate-600">
-              Designed for patients, caregivers, and community health
-              navigators across rural villages and metro cities.
-            </p>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature) => {
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => {
               const Icon = feature.icon;
               return (
                 <div
                   key={feature.title}
-                  className="group rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
                 >
                   <div
                     className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${feature.accent}`}
@@ -185,23 +202,20 @@ export default function LandingPage() {
         {/* How It Works */}
         <section
           id="how-it-works"
-          className="border-y border-slate-200/80 bg-white py-20"
+          className="border-y border-slate-200/80 bg-white py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mx-auto max-w-2xl text-center">
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-                Simple 3-Step Flow
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                How Sehat Orbit Works
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                {t("landing.howTitle")}
               </h2>
             </div>
 
-            <div className="mt-12 grid gap-8 md:grid-cols-3">
-              {STEPS.map((item) => (
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {steps.map((item) => (
                 <div
                   key={item.step}
-                  className="relative rounded-2xl border border-slate-200 bg-slate-50/70 p-6"
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6"
                 >
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-sm font-extrabold text-white">
                     {item.step}
@@ -218,10 +232,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Rural & Urban Healthcare Access */}
+        {/* Rural & Urban Access */}
         <section
           id="rural-urban"
-          className="mx-auto max-w-7xl px-4 py-20 sm:px-6"
+          className="mx-auto max-w-7xl px-4 py-16 sm:px-6"
         >
           <div className="grid gap-8 lg:grid-cols-2">
             <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-8 shadow-sm">
@@ -229,17 +243,27 @@ export default function LandingPage() {
                 <Trees className="h-6 w-6" />
               </div>
               <h3 className="mt-5 text-2xl font-extrabold text-slate-900">
-                For Rural Patients &amp; Caregivers
+                {t("landing.ruralTitle")}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Bridge the distance between village primary care and city
-                specialists without guesswork or hidden costs.
-              </p>
-              <ul className="mt-5 space-y-2.5 text-sm font-medium text-slate-700">
-                <li>• Nearest PHC &amp; Ayushman Arogya Mandir discovery</li>
-                <li>• Guided rural-to-urban specialist referral pathways</li>
-                <li>• Hindi &amp; Hinglish voice-friendly assistant</li>
-                <li>• PM-JAY &amp; state scheme eligibility checks</li>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-slate-700">
+                <li>
+                  •{" "}
+                  {isHi
+                    ? "नजदीकी PHC और आयुष्मान आरोग्य मंदिर खोज"
+                    : "Nearest PHC & Ayushman Arogya Mandir discovery"}
+                </li>
+                <li>
+                  •{" "}
+                  {isHi
+                    ? "जिला व विशेषज्ञ अस्पताल रेफरल मार्गदर्शन"
+                    : "Guided rural-to-urban specialist referral pathways"}
+                </li>
+                <li>
+                  •{" "}
+                  {isHi
+                    ? "हिंदी व हिंग्लिश वॉइस-आधारित AI सहायक"
+                    : "Hindi & Hinglish voice-friendly AI assistant"}
+                </li>
               </ul>
             </div>
 
@@ -248,36 +272,28 @@ export default function LandingPage() {
                 <Building2 className="h-6 w-6" />
               </div>
               <h3 className="mt-5 text-2xl font-extrabold text-slate-900">
-                For Urban Patients &amp; Families
+                {t("landing.urbanTitle")}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Compare clinics, diagnostic centres, and hospitals side by side
-                to choose affordable, verified care.
-              </p>
-              <ul className="mt-5 space-y-2.5 text-sm font-medium text-slate-700">
-                <li>• Side-by-side hospital &amp; diagnostic comparison</li>
-                <li>• Transparent procedure cost ranges before admission</li>
-                <li>• Personal care planner &amp; medication reminders</li>
-                <li>• Instant emergency guidance &amp; ER locator</li>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-slate-700">
+                <li>
+                  •{" "}
+                  {isHi
+                    ? "अस्पतालों और लैब की साइड-बाय-साइड तुलना"
+                    : "Side-by-side hospital & diagnostic comparison"}
+                </li>
+                <li>
+                  •{" "}
+                  {isHi
+                    ? "भर्ती से पहले पारदर्शी इलाज खर्च अनुमान"
+                    : "Transparent procedure cost ranges before admission"}
+                </li>
+                <li>
+                  •{" "}
+                  {isHi
+                    ? "रिपोर्ट विश्लेषक व व्यक्तिगत हेल्थ प्लानर"
+                    : "Medical report analyser & personal care planner"}
+                </li>
               </ul>
-            </div>
-          </div>
-
-          <div className="mt-12 rounded-3xl bg-slate-900 p-8 text-center text-white sm:p-12">
-            <h2 className="text-2xl font-extrabold sm:text-3xl">
-              Ready to Make Smarter Healthcare Decisions?
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300">
-              Start your personalized onboarding in under 60 seconds.
-            </p>
-            <div className="mt-6 flex justify-center gap-4">
-              <Link
-                href="/auth?mode=signup"
-                className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-emerald-400"
-              >
-                Get Started Now
-                <ArrowRight className="h-4 w-4" />
-              </Link>
             </div>
           </div>
         </section>

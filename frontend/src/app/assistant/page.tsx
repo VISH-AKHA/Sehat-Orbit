@@ -35,6 +35,8 @@ interface ChatMessage {
   suggestedFacilities?: Facility[];
   referencedSchemes?: string[];
   emergencyNumbers?: string[];
+  followUpQuestions?: string[];
+  recommendedSpecialty?: string | null;
 }
 
 const SUGGESTED_PROMPTS: Record<Language, string[]> = {
@@ -70,7 +72,8 @@ interface SpeechRecognitionInstance {
 }
 
 export default function AssistantPage() {
-  const { profile, backendHealth, isHydrated } = useApp();
+  const { profile, backendHealth, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   const [language, setLanguage] = useState<Language>("en");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -247,6 +250,8 @@ export default function AssistantPage() {
         suggestedFacilities: data.suggested_facilities,
         referencedSchemes: data.referenced_schemes,
         emergencyNumbers: data.emergency_numbers,
+        followUpQuestions: data.follow_up_questions,
+        recommendedSpecialty: data.recommended_specialty,
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
@@ -292,7 +297,9 @@ export default function AssistantPage() {
               </span>
             </div>
             <h1 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
-              Multilingual Healthcare Navigation Assistant
+              {isHi
+                ? "बहुभाषी स्वास्थ्य मार्गदर्शन सहायक"
+                : "Multilingual Healthcare Navigation Assistant"}
             </h1>
           </div>
 
@@ -333,11 +340,16 @@ export default function AssistantPage() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <span>
-            <strong>Medical Safety Notice:</strong> This assistant provides
-            general health navigation, scheme, and cost guidance only. It does
-            not diagnose conditions or prescribe medicines.{" "}
+            <strong>
+              {isHi ? "चिकित्सा सुरक्षा सूचना:" : "Medical Safety Notice:"}
+            </strong>{" "}
+            {isHi
+              ? "यह सहायक केवल सामान्य स्वास्थ्य मार्गदर्शन, योजना और खर्च की जानकारी देता है। यह बीमारी की पहचान या दवा नहीं बताता।"
+              : "This assistant provides general health navigation, scheme, and cost guidance only. It does not diagnose conditions or prescribe medicines."}{" "}
             {!sttSupported &&
-              "Voice input is unavailable in this browser; text input works normally."}
+              (isHi
+                ? "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है; टेक्स्ट इनपुट सामान्य रूप से काम करता है।"
+                : "Voice input is unavailable in this browser; text input works normally.")}
           </span>
         </div>
 
@@ -490,6 +502,28 @@ export default function AssistantPage() {
                           </div>
                         </div>
                       )}
+
+                    {msg.followUpQuestions && msg.followUpQuestions.length > 0 && (
+                      <div className="space-y-1.5 border-t border-slate-200/70 pt-2">
+                        <div className="text-[10px] font-bold uppercase text-slate-500">
+                          {msg.recommendedSpecialty
+                            ? `Suggested Specialty: ${msg.recommendedSpecialty}`
+                            : "Follow-up Questions"}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {msg.followUpQuestions.map((fq) => (
+                            <button
+                              key={fq}
+                              type="button"
+                              onClick={() => sendMessage(fq)}
+                              className="rounded-lg bg-teal-50 px-2.5 py-1 text-left text-[11px] font-semibold text-teal-800 ring-1 ring-teal-200 hover:bg-teal-100"
+                            >
+                              {fq}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {msg.disclaimer && (
                       <p className="border-t border-slate-200/60 pt-1.5 text-[10px] text-slate-500">

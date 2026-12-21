@@ -10,6 +10,7 @@ import {
   PhoneCall,
 } from "lucide-react";
 import { FacilityCard } from "@/components/FacilityCard";
+import { useApp } from "@/context/AppContext";
 import type { AreaType, Facility } from "@/types/sehat";
 
 const API_BASE =
@@ -44,6 +45,8 @@ export function ReferralNavigator({
   userLat: number | null;
   userLng: number | null;
 }) {
+  const { uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
   const [stages, setStages] = useState<PathwayStage[]>([]);
   const [flowSummary, setFlowSummary] = useState("");
   const [requiredService, setRequiredService] = useState("Normal Delivery");
@@ -101,10 +104,10 @@ export function ReferralNavigator({
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
             <GitBranch className="h-3.5 w-3.5" />
-            Rural-to-Urban Referral Pathways
+            {isHi ? "ग्रामीण-से-शहरी रेफरल मार्ग" : "Rural-to-Urban Referral Pathways"}
           </span>
           <h2 className="mt-2 text-lg font-extrabold text-slate-900">
-            Next-Level Care &amp; Referral Guidance
+            {isHi ? "अगले स्तर का इलाज और रेफरल मार्गदर्शन" : "Next-Level Care & Referral Guidance"}
           </h2>
           {flowSummary && (
             <p className="mt-1 text-xs font-semibold text-teal-700">
@@ -181,7 +184,7 @@ export function ReferralNavigator({
           ) : (
             <ArrowRight className="h-3.5 w-3.5" />
           )}
-          Suggest Referral
+          {isHi ? "रेफरल सुझाव देखें" : "Suggest Referral"}
         </button>
       </form>
 

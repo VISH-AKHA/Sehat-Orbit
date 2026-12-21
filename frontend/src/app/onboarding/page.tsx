@@ -31,7 +31,8 @@ const STATES = [
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { profile, saveProfile, user, isHydrated } = useApp();
+  const { profile, saveProfile, user, isHydrated, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   const [form, setForm] = useState<UserProfile>(profile);
   const [locLoading, setLocLoading] = useState(false);
@@ -161,7 +162,7 @@ export default function OnboardingPage() {
             Minimum Necessary Profile Setup
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
-            Personalize Your Healthcare Access
+            {isHi ? "अपनी स्वास्थ्य सेवा प्राथमिकताएं चुनें" : "Personalize Your Healthcare Access"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             We collect only the minimum information needed for language,

@@ -1,10 +1,12 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { translate, type TranslationKey, type UiLanguage } from "@/lib/i18n";
 import type { AuthUser, BackendHealth, UserProfile } from "@/types/sehat";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const UI_LANG_KEY = "sehat_orbit_ui_lang_v1";
 
 const DEFAULT_PROFILE: UserProfile = {
   fullName: "",
@@ -98,6 +100,9 @@ interface AppContextValue {
   backendHealth: BackendHealth | null;
   backendError: string | null;
   isHydrated: boolean;
+  uiLanguage: UiLanguage;
+  setUiLanguage: (lang: UiLanguage) => void;
+  t: (key: TranslationKey) => string;
   registerUser: (
     fullName: string,
     email: string,
@@ -116,6 +121,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [backendHealth, setBackendHealth] = useState<BackendHealth | null>(null);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [uiLanguage, setUiLanguageState] = useState<UiLanguage>("en");
+
+  const setUiLanguage = (lang: UiLanguage) => {
+    setUiLanguageState(lang);
+    try {
+      localStorage.setItem(UI_LANG_KEY, lang);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const t = (key: TranslationKey): string => translate(uiLanguage, key);
 
   const loadSessionAndProfile = async () => {
     try {
@@ -150,6 +167,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem(UI_LANG_KEY);
+      if (savedLang === "en" || savedLang === "hi") {
+        setUiLanguageState(savedLang);
+      }
+    } catch {
+      // ignore
+    }
     loadSessionAndProfile();
 
     fetch(`${API_BASE}/health`)
@@ -273,6 +298,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         backendHealth,
         backendError,
         isHydrated,
+        uiLanguage,
+        setUiLanguage,
+        t,
         registerUser,
         loginUser,
         logoutUser,

@@ -76,7 +76,8 @@ interface PortalData {
 }
 
 export default function InstitutionPortalPage() {
-  const { user, isHydrated, loginUser, logoutUser } = useApp();
+  const { user, isHydrated, loginUser, logoutUser, uiLanguage } = useApp();
+  const isHi = uiLanguage === "hi";
 
   // Public auth/registration mode
   const [authMode, setAuthMode] = useState<"login" | "register">("register");
@@ -327,11 +328,12 @@ export default function InstitutionPortalPage() {
               Hospital &amp; Diagnostic Lab Portal
             </span>
             <h1 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Institutional Partner Portal
+              {isHi ? "संस्थान भागीदार पोर्टल" : "Institutional Partner Portal"}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Register your hospital, clinic, or diagnostic lab for admin
-              approval, facility management, and aggregated analytics.
+              {isHi
+                ? "एडमिन स्वीकृति, सुविधा प्रबंधन और गोपनीयता-सुरक्षित विश्लेषण के लिए अपना अस्पताल, क्लिनिक या लैब पंजीकृत करें।"
+                : "Register your hospital, clinic, or diagnostic lab for admin approval, facility management, and aggregated analytics."}
             </p>
           </div>
 
@@ -591,11 +593,11 @@ export default function InstitutionPortalPage() {
         <div className="flex flex-wrap gap-2">
           {(
             [
-              { id: "facility", label: "Facility & Verification" },
-              { id: "staff", label: "Staff & Permissions" },
-              { id: "subscription", label: "Subscription & Invoices" },
-              { id: "analytics", label: "Aggregated Analytics" },
-              { id: "enquiries", label: "Appointment Enquiries" },
+              { id: "facility", label: isHi ? "सुविधा व सत्यापन" : "Facility & Verification" },
+              { id: "staff", label: isHi ? "स्टाफ व अनुमतियां" : "Staff & Permissions" },
+              { id: "subscription", label: isHi ? "सदस्यता व चालान" : "Subscription & Invoices" },
+              { id: "analytics", label: isHi ? "समेकित विश्लेषण" : "Aggregated Analytics" },
+              { id: "enquiries", label: isHi ? "अपॉइंटमेंट पूछताछ" : "Appointment Enquiries" },
             ] as const
           ).map((t) => (
             <button

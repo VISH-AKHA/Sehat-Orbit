@@ -604,11 +604,147 @@ DEMO_FACILITIES = [
 ]
 
 
+VERIFIED_OFFICIAL_FACILITIES = [
+    {
+        "id": "fac-real-aiims-bhopal",
+        "name": "AIIMS Bhopal (All India Institute of Medical Sciences)",
+        "facility_type": "hospital",
+        "ownership": "government",
+        "address": "Saket Nagar, Bhopal",
+        "district": "Bhopal",
+        "state": "Madhya Pradesh",
+        "pincode": "462020",
+        "lat": 23.2066,
+        "lng": 77.4609,
+        "phone": None,
+        "specialties": ["General Medicine", "Cardiology", "Orthopedics", "Pediatrics", "Gynecology", "Emergency Medicine"],
+        "services": ["OPD", "Emergency", "ICU", "Diagnostics", "Ayushman Bharat"],
+        "consultation_fee_inr": None,
+        "emergency_available": True,
+        "ambulance_available": True,
+        "ayushman_empanelled": True,
+        "tier_level": "tertiary",
+        "rating": None,
+        "opening_hours": "24x7 Emergency (OPD per institute schedule)",
+        "source_url": "https://www.aiimsbhopal.edu.in",
+        "last_verified_date": "2026-12-21",
+    },
+    {
+        "id": "fac-real-jp-bhopal",
+        "name": "Government Jai Prakash District Hospital (JP Hospital)",
+        "facility_type": "hospital",
+        "ownership": "government",
+        "address": "1250 Quarters, Link Road No. 2, Tulsi Nagar, Shivaji Nagar, Bhopal",
+        "district": "Bhopal",
+        "state": "Madhya Pradesh",
+        "pincode": "462001",
+        "lat": 23.2345,
+        "lng": 77.4197,
+        "phone": None,
+        "specialties": ["General Medicine", "Pediatrics", "Gynecology", "Orthopedics", "General Surgery"],
+        "services": ["OPD", "Emergency", "Maternal Care", "Diagnostics", "Ayushman Bharat"],
+        "consultation_fee_inr": None,
+        "emergency_available": True,
+        "ambulance_available": True,
+        "ayushman_empanelled": True,
+        "tier_level": "secondary",
+        "rating": None,
+        "opening_hours": "24x7 Emergency",
+        "source_url": "https://bhopal.nic.in",
+        "last_verified_date": "2026-12-21",
+    },
+    {
+        "id": "fac-real-hamidia-bhopal",
+        "name": "Hamidia Hospital (Gandhi Medical College, Bhopal)",
+        "facility_type": "hospital",
+        "ownership": "government",
+        "address": "Sultania Road, Royal Market, Bhopal",
+        "district": "Bhopal",
+        "state": "Madhya Pradesh",
+        "pincode": "462001",
+        "lat": 23.2615,
+        "lng": 77.3924,
+        "phone": "+91-755-4050450",
+        "specialties": ["General Medicine", "Cardiology", "General Surgery", "Orthopedics", "Pediatrics"],
+        "services": ["OPD", "Emergency", "ICU", "Blood Bank", "Ayushman Bharat"],
+        "consultation_fee_inr": None,
+        "emergency_available": True,
+        "ambulance_available": True,
+        "ayushman_empanelled": True,
+        "tier_level": "tertiary",
+        "rating": None,
+        "opening_hours": "24x7 Emergency",
+        "source_url": "http://www.gmcbhopal.net/",
+        "last_verified_date": "2026-12-21",
+    },
+    {
+        "id": "fac-real-bmhrc-bhopal",
+        "name": "Bhopal Memorial Hospital & Research Centre (BMHRC)",
+        "facility_type": "hospital",
+        "ownership": "government",
+        "address": "Bhopal ByPass, Raisen Road, Karond, Bhopal",
+        "district": "Bhopal",
+        "state": "Madhya Pradesh",
+        "pincode": "462038",
+        "lat": 23.3005,
+        "lng": 77.4048,
+        "phone": "+91-755-2742212",
+        "specialties": ["Cardiology", "General Medicine", "General Surgery", "Nephrology", "Neurology"],
+        "services": ["OPD", "Emergency", "ICU", "Diagnostics"],
+        "consultation_fee_inr": None,
+        "emergency_available": True,
+        "ambulance_available": True,
+        "ayushman_empanelled": True,
+        "tier_level": "tertiary",
+        "rating": None,
+        "opening_hours": "24x7 Emergency",
+        "source_url": "http://bmhrc.ac.in/",
+        "last_verified_date": "2026-12-21",
+    },
+]
+
+
 def seed_facilities_if_empty() -> None:
-    """Populate the local SQLite database with clearly marked demo facilities."""
+    """Populate the local SQLite database with clearly marked demo and verified official facilities."""
     init_db()
     conn = get_connection()
     try:
+        for item in VERIFIED_OFFICIAL_FACILITIES:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO facilities (
+                    id, name, facility_type, ownership, address, district, state,
+                    pincode, lat, lng, phone, specialties, services,
+                    consultation_fee_inr, emergency_available, ambulance_available,
+                    ayushman_empanelled, tier_level, rating, opening_hours,
+                    is_verified, is_demo, verification_status, source_url, last_verified_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 'verified', ?, ?)
+                """,
+                (
+                    item["id"],
+                    item["name"],
+                    item["facility_type"],
+                    item["ownership"],
+                    item["address"],
+                    item["district"],
+                    item["state"],
+                    item["pincode"],
+                    item["lat"],
+                    item["lng"],
+                    item["phone"],
+                    json.dumps(item["specialties"]),
+                    json.dumps(item["services"]),
+                    item["consultation_fee_inr"],
+                    int(item["emergency_available"]),
+                    int(item["ambulance_available"]),
+                    int(item["ayushman_empanelled"]),
+                    item["tier_level"],
+                    item["rating"],
+                    item["opening_hours"],
+                    item["source_url"],
+                    item["last_verified_date"],
+                ),
+            )
         for item in DEMO_FACILITIES:
             conn.execute(
                 """
