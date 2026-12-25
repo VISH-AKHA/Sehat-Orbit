@@ -40,13 +40,13 @@
 - [x] Build Admin Dashboard (`/admin`) with RBAC, facility CRUD, self-verification block, data quality metrics, roles & audit logs
 
 ## Phase 7: Testing & Hackathon Demo Prep
-- [x] Add pytest tests for API, AI safety guardrails, OCR/report review, verified Bhopal facilities, and Razorpay-compatible payment verification
+- [x] Add pytest tests for API, AI safety guardrails, OCR/report review, and verified Bhopal facilities
 - [x] Verify full backend pytest suite and Next.js production build
 - [ ] Manual interactive browser click-through (requires Chrome DevTools / live browser session)
 
-## Phase 8: Quality Enhancement Additions (Bilingual, OCR, Verified Bhopal Data, Payments)
+## Phase 8: Quality Enhancement Additions (Bilingual, OCR, Verified Bhopal Data, Free Access)
 - [x] Complete bilingual Hindi/English translations across Discover, Estimator, Planner, Reports, Guidance, Admin & Institution pages (preserving Hinglish in AI Assistant)
 - [x] Add verified official Bhopal facilities (`source_url`, `last_verified_date`) alongside clearly labelled `DEMO DATA`
 - [x] Expand AI Assistant structured FAQ (child health, nutrition, preventive care, `source_reference`, multi-turn history fallback)
 - [x] Integrate `rapidocr-onnxruntime` OCR for images/scanned PDFs + `GET /reports/{id}/file` + `PUT /reports/{id}/review`
-- [x] Implement `POST /payments/create-order`, `POST /payments/verify` (HMAC-SHA256), and `POST /payments/{order_id}/cancel` with `sandbox_test` vs `live_razorpay` mode
+- [x] Remove all payment gateways, Razorpay integrations, paid subscriptions, and online transactions so all Sehat Orbit features are 100% free

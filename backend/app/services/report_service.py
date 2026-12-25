@@ -16,6 +16,14 @@ from app.core.security import record_audit_log
 from app.db.database import get_connection, init_db
 from app.schemas.referral_planner import ReminderCreate
 from app.schemas.report import ReportReminderCreateRequest, ReportReviewRequest
+from app.services.aws_s3_service import (
+    build_s3_report_key,
+    delete_report_from_s3,
+    download_report_from_s3,
+    generate_report_presigned_url,
+    is_s3_enabled,
+    upload_report_to_s3,
+)
 from app.services.planner_service import create_reminder
 
 _DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "reports"
@@ -209,11 +217,17 @@ async def upload_and_analyse_report(
             detail="File content does not match the declared PDF/JPG/PNG format.",
         )
 
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     report_id = f"rep-{uuid.uuid4().hex[:10]}"
-    stored_filename = f"{report_id}{ext}"
-    stored_path = UPLOAD_DIR / stored_filename
-    stored_path.write_bytes(content)
+    use_s3 = is_s3_enabled()
+    if use_s3:
+        s3_key = build_s3_report_key(user_id, report_id, ext)
+        stored_filename = f"s3://{s3_key}"
+        stored_path = None
+    else:
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        stored_filename = f"{report_id}{ext}"
+        stored_path = UPLOAD_DIR / stored_filename
+        stored_path.write_bytes(content)
 
     report_date: Optional[str] = None
     tests: List[dict] = []
@@ -247,7 +261,8 @@ async def upload_and_analyse_report(
             img = Image.open(io.BytesIO(content))
             img.verify()
         except Exception:
-            stored_path.unlink(missing_ok=True)
+            if stored_path is not None:
+                stored_path.unlink(missing_ok=True)
             raise HTTPException(status_code=400, detail="Invalid or corrupted image file.")
         ocr_text = _run_ocr_on_image_bytes(content)
         if ocr_text.strip():
@@ -255,6 +270,9 @@ async def upload_and_analyse_report(
             extraction_status = "ocr_extracted_unconfirmed"
         else:
             extraction_status = "manual_review_needed"
+
+    if use_s3:
+        upload_report_to_s3(stored_filename[5:], content, ALLOWED_EXTENSIONS[ext])
 
     summary_en, summary_hi = _build_summaries(
         tests, report_date, follow_up_instructions, extraction_status
@@ -397,7 +415,9 @@ def review_and_update_report(
     return get_report_by_id(user_id, report_id)
 
 
-def get_report_file_path(user_id: str, report_id: str) -> Tuple[Path, str, str]:
+def get_report_file_content(
+    user_id: str, report_id: str
+) -> Tuple[Optional[Path], Optional[bytes], str, str]:
     init_db()
     conn = get_connection()
     try:
@@ -410,10 +430,44 @@ def get_report_file_path(user_id: str, report_id: str) -> Tuple[Path, str, str]:
         raise HTTPException(status_code=404, detail="Medical report not found.")
     if row["user_id"] != user_id:
         raise HTTPException(status_code=403, detail="Unauthorized access to report file.")
-    path = UPLOAD_DIR / row["stored_filename"]
+    stored = row["stored_filename"]
+    if stored.startswith("s3://"):
+        data = download_report_from_s3(stored[5:])
+        return None, data, row["mime_type"], row["original_filename"]
+    path = UPLOAD_DIR / stored
     if not path.exists():
         raise HTTPException(status_code=404, detail="Stored report file missing.")
-    return path, row["mime_type"], row["original_filename"]
+    return path, None, row["mime_type"], row["original_filename"]
+
+
+def get_report_presigned_download(user_id: str, report_id: str) -> dict:
+    init_db()
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM medical_reports WHERE id = ?", (report_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Medical report not found.")
+    if row["user_id"] != user_id:
+        raise HTTPException(status_code=403, detail="Unauthorized access to report file.")
+    stored = row["stored_filename"]
+    if stored.startswith("s3://"):
+        url, ttl = generate_report_presigned_url(
+            stored[5:], row["original_filename"], row["mime_type"]
+        )
+        return {
+            "url": url,
+            "expires_in_seconds": ttl,
+            "storage_backend": "s3",
+        }
+    return {
+        "url": f"/api/v1/reports/{report_id}/file",
+        "expires_in_seconds": None,
+        "storage_backend": "local",
+    }
 
 
 def create_reminder_from_report(
@@ -448,8 +502,12 @@ def delete_report(user_id: str, report_id: str, ip_address: Optional[str]) -> No
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You are not authorized to delete another patient's medical report.",
             )
-        stored_path = UPLOAD_DIR / row["stored_filename"]
-        stored_path.unlink(missing_ok=True)
+        stored = row["stored_filename"]
+        if stored.startswith("s3://"):
+            delete_report_from_s3(stored[5:])
+        else:
+            stored_path = UPLOAD_DIR / stored
+            stored_path.unlink(missing_ok=True)
         conn.execute(
             "DELETE FROM medical_reports WHERE id = ? AND user_id = ?",
             (report_id, user_id),

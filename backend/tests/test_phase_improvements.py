@@ -10,10 +10,6 @@ from PIL import Image, ImageDraw
 from app.core.config import get_settings
 from app.core.security import reset_rate_limiter
 from app.main import app
-from app.services.payment_service import (
-    SANDBOX_SIGNING_SECRET,
-    compute_razorpay_signature,
-)
 
 
 def _register_patient(client: TestClient, prefix: str) -> str:
@@ -130,117 +126,7 @@ def test_report_ocr_file_download_review_and_ownership():
         assert rev_data["follow_up_date"] == "2026-11-15"
 
 
-def test_payment_sandbox_order_hmac_verification_duplicate_and_cancel():
-    reset_rate_limiter()
-    with TestClient(app) as client:
-        tok = _register_patient(client, "payuser")
-        headers = {"Authorization": f"Bearer {tok}"}
-
-        # 1. Create ₹30 guidance session
-        sess = client.post(
-            "/api/v1/guidance/sessions",
-            headers=headers,
-            json={
-                "topic": "General Physician",
-                "area_type": "urban",
-                "district": "Bhopal",
-                "state": "Madhya Pradesh",
-                "request_sponsorship": False,
-            },
-        )
-        assert sess.status_code == 201
-        session_id = sess.json()["id"]
-        assert sess.json()["fee_inr"] == 30
-
-        # 2. Create sandbox payment order
-        order_res = client.post(
-            "/api/v1/payments/create-order",
-            headers=headers,
-            json={"target_type": "patient_guidance_session", "reference_id": session_id},
-        )
-        assert order_res.status_code == 201
-        order = order_res.json()
-        assert order["amount_inr"] == 30
-        assert order["mode"] == "sandbox_test"
-        assert order["is_simulated"] is True
-        order_id = order["order_id"]
-
-        # 3. Invalid HMAC signature -> 400
-        bad_verify = client.post(
-            "/api/v1/payments/verify",
-            headers=headers,
-            json={
-                "order_id": order_id,
-                "payment_id": "pay_sandbox_bad_001",
-                "signature": "0000000000000000deadbeef",
-            },
-        )
-        assert bad_verify.status_code == 400
-
-        # 4. Valid HMAC signature -> 200 & marks session paid
-        payment_id = f"pay_sandbox_{uuid.uuid4().hex[:8]}"
-        valid_sig = compute_razorpay_signature(order_id, payment_id, SANDBOX_SIGNING_SECRET)
-        ok_verify = client.post(
-            "/api/v1/payments/verify",
-            headers=headers,
-            json={"order_id": order_id, "payment_id": payment_id, "signature": valid_sig},
-        )
-        assert ok_verify.status_code == 200
-        assert ok_verify.json()["status"] == "paid"
-        assert ok_verify.json()["is_simulated"] is True
-
-        # 5. Duplicate payment on same reference_id -> 409
-        dup_order = client.post(
-            "/api/v1/payments/create-order",
-            headers=headers,
-            json={"target_type": "patient_guidance_session", "reference_id": session_id},
-        )
-        assert dup_order.status_code == 409
-
-        # 6. Cancellation flow on a second guidance session
-        sess2 = client.post(
-            "/api/v1/guidance/sessions",
-            headers=headers,
-            json={
-                "topic": "Cardiology",
-                "area_type": "urban",
-                "district": "Bhopal",
-                "state": "Madhya Pradesh",
-                "request_sponsorship": False,
-            },
-        )
-        assert sess2.status_code == 201
-        order2 = client.post(
-            "/api/v1/payments/create-order",
-            headers=headers,
-            json={"target_type": "patient_guidance_session", "reference_id": sess2.json()["id"]},
-        ).json()
-        cancel_res = client.post(
-            f"/api/v1/payments/{order2['order_id']}/cancel",
-            headers=headers,
-            json={"status": "cancelled"},
-        )
-        assert cancel_res.status_code == 200
-        assert cancel_res.json()["status"] == "cancelled"
-
-        # 7. Simulated payment must NOT inflate actual collected revenue in admin analytics
-        settings = get_settings()
-        adm_tok = client.post(
-            "/api/v1/auth/login",
-            json={
-                "email": settings.admin_bootstrap_email,
-                "password": settings.admin_bootstrap_password,
-            },
-        ).json()["access_token"]
-        biz = client.get(
-            "/api/v1/admin/business-analytics",
-            headers={"Authorization": f"Bearer {adm_tok}"},
-        )
-        assert biz.status_code == 200
-        assert biz.json()["actual_revenue_inr"] == 0
-
-
-def test_institutional_invoice_payment_engagement_and_admin_b2b2c_analytics():
+def test_institutional_free_tier_engagement_and_admin_analytics():
     reset_rate_limiter()
     inst_email = f"b2b-{uuid.uuid4().hex[:8]}@example.com"
     with TestClient(app) as client:
@@ -284,47 +170,34 @@ def test_institutional_invoice_payment_engagement_and_admin_b2b2c_analytics():
             == 200
         )
 
-        # Select PRO_999 plan -> creates ₹999 invoice
+        # Select free institutional tier
         sel = client.post(
             "/api/v1/institution/subscription/select",
             headers=inst_headers,
-            json={"plan_code": "PRO_999"},
+            json={"plan_code": "INSTITUTIONAL_FREE"},
         )
         assert sel.status_code == 200
-        portal = client.get("/api/v1/institution/portal", headers=inst_headers).json()
-        inv_id = portal["invoices"][0]["id"]
-        assert portal["invoices"][0]["amount_inr"] == 999
-        assert portal["invoices"][0]["status"] == "pending_integration"
+        assert sel.json()["monthly_price_inr"] == 0
 
-        # Pay institutional invoice via sandbox Razorpay-compatible flow
-        order = client.post(
-            "/api/v1/payments/create-order",
-            headers=inst_headers,
-            json={"target_type": "institutional_invoice", "reference_id": inv_id},
-        ).json()
-        assert order["amount_inr"] == 999
-        pay_id = f"pay_inst_{uuid.uuid4().hex[:8]}"
-        sig = compute_razorpay_signature(order["order_id"], pay_id, SANDBOX_SIGNING_SECRET)
-        ver = client.post(
-            "/api/v1/payments/verify",
-            headers=inst_headers,
-            json={"order_id": order["order_id"], "payment_id": pay_id, "signature": sig},
+        # Payment APIs are completely removed (404)
+        assert (
+            client.post(
+                "/api/v1/payments/create-order",
+                headers=inst_headers,
+                json={"target_type": "institutional_invoice", "reference_id": "inv-1"},
+            ).status_code
+            == 404
         )
-        assert ver.status_code == 200
-        assert ver.json()["status"] == "paid"
-
-        portal_after = client.get("/api/v1/institution/portal", headers=inst_headers).json()
-        assert portal_after["invoices"][0]["status"] == "paid"
 
         # Facility detail view increments aggregated profile_views
         assert client.get(f"/api/v1/facilities/{fac_id}").status_code == 200
         portal_views = client.get("/api/v1/institution/portal", headers=inst_headers).json()
         assert portal_views["analytics"]["profile_views"] >= 1
+        assert "invoices" not in portal_views
 
-        # Admin B2B2C analytics includes sponsorship quota & invoice counts cleanly
+        # Admin analytics tracks free guidance & sponsorship quota without revenue
         biz = client.get("/api/v1/admin/business-analytics", headers=adm_headers)
         assert biz.status_code == 200
         b_data = biz.json()
         assert b_data["sponsored_quota_total"] >= 500
-        assert b_data["paid_invoices_count"] >= 1
         assert b_data["actual_revenue_inr"] == 0

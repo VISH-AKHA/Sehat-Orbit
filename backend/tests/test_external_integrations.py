@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 from app.core.config import get_settings
 from app.core.security import reset_rate_limiter
 from app.main import app
-from app.services.payment_service import SANDBOX_SIGNING_SECRET
 
 
 def _register_patient(client: TestClient, prefix: str) -> str:
@@ -83,64 +82,6 @@ def test_openstreetmap_geocode_with_local_fallback():
             data = res.json()
             assert data["source"] == "local_fallback"
             assert 22.9 <= data["lat"] <= 23.5
-
-
-def test_razorpay_test_mode_only_and_webhook_hmac(monkeypatch):
-    reset_rate_limiter()
-    with TestClient(app) as client:
-        tok = _register_patient(client, "whuser")
-        headers = {"Authorization": f"Bearer {tok}"}
-
-        sess = client.post(
-            "/api/v1/guidance/sessions",
-            headers=headers,
-            json={"topic": "General Physician", "area_type": "rural", "district": "Bhopal"},
-        ).json()
-
-        # Live keys must be rejected when Test Mode only is enforced
-        monkeypatch.setenv("RAZORPAY_KEY_ID", "rzp_live_blocked123")
-        get_settings.cache_clear()
-        try:
-            blocked = client.post(
-                "/api/v1/payments/create-order",
-                headers=headers,
-                json={"target_type": "patient_guidance_session", "reference_id": sess["id"]},
-            )
-            assert blocked.status_code == 400
-        finally:
-            monkeypatch.delenv("RAZORPAY_KEY_ID", raising=False)
-            get_settings.cache_clear()
-
-        order = client.post(
-            "/api/v1/payments/create-order",
-            headers=headers,
-            json={"target_type": "patient_guidance_session", "reference_id": sess["id"]},
-        ).json()
-
-        body = json.dumps(
-            {
-                "event": "payment.captured",
-                "payload": {"payment": {"entity": {"id": "pay_wh_001", "order_id": order["order_id"]}}},
-            }
-        ).encode("utf-8")
-
-        # Invalid webhook signature -> 400
-        bad_wh = client.post(
-            "/api/v1/payments/webhook",
-            content=body,
-            headers={"X-Razorpay-Signature": "invalid"},
-        )
-        assert bad_wh.status_code == 400
-
-        # Valid webhook signature -> 200 & reconciles session
-        sig = hmac.new(SANDBOX_SIGNING_SECRET.encode("utf-8"), body, hashlib.sha256).hexdigest()
-        ok_wh = client.post(
-            "/api/v1/payments/webhook",
-            content=body,
-            headers={"X-Razorpay-Signature": sig},
-        )
-        assert ok_wh.status_code == 200
-        assert ok_wh.json()["received"] is True
 
 
 def test_planner_email_notification_disabled_and_smtp_mock(monkeypatch):

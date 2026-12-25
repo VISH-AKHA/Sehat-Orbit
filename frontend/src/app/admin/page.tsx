@@ -1121,59 +1121,42 @@ export default function AdminDashboardPage() {
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
               {String(bizAnalytics.disclaimer)}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="text-xs font-semibold text-slate-500">
-                  Actual Revenue vs Projected
+                  Platform Access Model
                 </div>
                 <div className="mt-1 text-xl font-extrabold text-emerald-700">
-                  ₹{String(bizAnalytics.actual_revenue_inr)} Actual
+                  100% Free Access
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  Projected: ₹{String(bizAnalytics.projected_revenue_inr)}
+                  No online payments or paid subscriptions
                 </div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="text-xs font-semibold text-slate-500">
-                  Institutional Customers &amp; MRR
+                  Institutional Accounts
                 </div>
                 <div className="mt-1 text-xl font-extrabold text-slate-900">
                   {String(bizAnalytics.institutional_customers)} Accounts
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  Active Subs: {String(bizAnalytics.active_subscriptions)} • MRR: ₹
-                  {String(bizAnalytics.monthly_recurring_revenue_inr)}
+                  Active Free Tiers: {String(bizAnalytics.active_subscriptions)}
                 </div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="text-xs font-semibold text-slate-500">
-                  Guidance Sessions (₹30 vs Sponsored)
+                  Guidance &amp; Sponsored Sessions
                 </div>
                 <div className="mt-1 text-xl font-extrabold text-teal-700">
-                  {String(bizAnalytics.paid_guidance_sessions_count)} Paid /{" "}
+                  {String(bizAnalytics.free_guidance_sessions_count ?? 0)} Free /{" "}
                   {String(bizAnalytics.sponsored_guidance_sessions_count)}{" "}
                   Sponsored
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  Pending ₹{String(bizAnalytics.supplementary_patient_revenue_pending_inr)} •
-                  Quota Left: {String(bizAnalytics.sponsored_quota_remaining ?? "—")} •
-                  Paid Invoices: {String(bizAnalytics.paid_invoices_count ?? 0)}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="text-xs font-semibold text-slate-500">
-                  Expenses &amp; Contribution Margin
-                </div>
-                <div className="mt-1 text-xl font-extrabold text-slate-900">
-                  ₹{String(bizAnalytics.contribution_margin_inr)}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-500">
-                  Ops: ₹{String(bizAnalytics.operational_expenses_inr)} • AI: ₹
-                  {String(bizAnalytics.ai_api_expenses_inr)} • Failures:{" "}
-                  {String(bizAnalytics.payment_failures_count)}
+                  Sponsored Quota Left: {String(bizAnalytics.sponsored_quota_remaining ?? "—")}
                 </div>
               </div>
             </div>

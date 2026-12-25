@@ -370,14 +370,36 @@ export default function ReportsPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <a
-                      href={`${API_BASE}/reports/${rep.id}/file`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const res = await fetch(
+                            `${API_BASE}/reports/${rep.id}/presigned-url`,
+                            { credentials: "include" }
+                          );
+                          if (res.ok) {
+                            const data = await res.json();
+                            const target =
+                              data.storage_backend === "s3"
+                                ? data.url
+                                : `${API_BASE}/reports/${rep.id}/file`;
+                            window.open(target, "_blank", "noopener,noreferrer");
+                            return;
+                          }
+                        } catch {
+                          // fallback below
+                        }
+                        window.open(
+                          `${API_BASE}/reports/${rep.id}/file`,
+                          "_blank",
+                          "noopener,noreferrer"
+                        );
+                      }}
                       className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       {isHi ? "मूल रिपोर्ट देखें" : "View Original"}
-                    </a>
+                    </button>
 
                     <button
                       type="button"

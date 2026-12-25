@@ -15,4 +15,6 @@ def health_check() -> dict:
         "environment": settings.app_env,
         "supabase_configured": bool(settings.supabase_url and settings.supabase_anon_key),
         "llm_provider": settings.llm_provider,
+        "storage_backend": "s3" if settings.s3_reports_bucket.strip() else "local",
+        "aws_region": settings.aws_region,
     }

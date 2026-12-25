@@ -31,9 +31,9 @@ def get_plans() -> dict:
     return {
         "items": plans,
         "disclaimer": (
-            "Displayed subscription prices (Basic Free, ₹999/mo, ₹2,499/mo) are "
-            "hypothetical testing prices, not validated market prices. Subscriptions "
-            "never influence facility search rankings."
+            "Sehat Orbit is a free healthcare assistance and accessibility platform. "
+            "All patient services and institutional listings are free, and no tier "
+            "ever influences facility search rankings."
         ),
     }
 
@@ -68,25 +68,6 @@ def read_own_guidance_sessions(
 ) -> dict:
     items = list_user_guidance_sessions(current_user["id"])
     return {"items": items, "total": len(items)}
-
-
-@router.get("/guidance/sessions/{session_id}/payment-status")
-def verify_guidance_payment_status(
-    session_id: str,
-    current_user: dict = Depends(require_patient_or_caregiver),
-) -> dict:
-    sessions = list_user_guidance_sessions(current_user["id"])
-    match = next((s for s in sessions if s["id"] == session_id), None)
-    if not match:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="Guidance session not found")
-    return {
-        "session_id": match["id"],
-        "fee_inr": match["fee_inr"],
-        "is_sponsored": match["is_sponsored"],
-        "payment_status": match["payment_status"],
-        "verified_by_backend": True,
-    }
 
 
 @router.get("/admin/business-analytics")

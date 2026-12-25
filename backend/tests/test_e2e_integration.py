@@ -35,23 +35,17 @@ def test_facility_compare_endpoint_and_404():
         assert missing.status_code == 404
 
 
-def test_duplicate_guidance_payment_prevented_and_status_verified():
+def test_duplicate_guidance_session_prevented_and_payment_removed():
     reset_rate_limiter()
     email_a = f"e2ea-{uuid.uuid4().hex[:8]}@example.com"
-    email_b = f"e2eb-{uuid.uuid4().hex[:8]}@example.com"
 
     with TestClient(app) as client:
         tok_a = client.post(
             "/api/v1/auth/register",
             json={"full_name": "E2E A", "email": email_a, "password": "Password123!"},
         ).json()["access_token"]
-        tok_b = client.post(
-            "/api/v1/auth/register",
-            json={"full_name": "E2E B", "email": email_b, "password": "Password123!"},
-        ).json()["access_token"]
 
         headers_a = {"Authorization": f"Bearer {tok_a}"}
-        headers_b = {"Authorization": f"Bearer {tok_b}"}
 
         first = client.post(
             "/api/v1/guidance/sessions",
@@ -66,9 +60,10 @@ def test_duplicate_guidance_payment_prevented_and_status_verified():
         )
         assert first.status_code == 201
         sid = first.json()["id"]
-        assert first.json()["fee_inr"] == 30
+        assert first.json()["fee_inr"] == 0
+        assert first.json()["payment_status"] == "free"
 
-        # Duplicate paid session for same topic+district blocked (409)
+        # Duplicate session for same topic+district blocked (409)
         dup = client.post(
             "/api/v1/guidance/sessions",
             headers=headers_a,
@@ -82,17 +77,19 @@ def test_duplicate_guidance_payment_prevented_and_status_verified():
         )
         assert dup.status_code == 409
 
-        # Backend payment verification works for owner, blocked (404) for User B
-        verify_ok = client.get(
-            f"/api/v1/guidance/sessions/{sid}/payment-status",
-            headers=headers_a,
+        # Payment endpoints must no longer exist
+        assert (
+            client.get(
+                f"/api/v1/guidance/sessions/{sid}/payment-status",
+                headers=headers_a,
+            ).status_code
+            == 404
         )
-        assert verify_ok.status_code == 200
-        assert verify_ok.json()["verified_by_backend"] is True
-        assert verify_ok.json()["fee_inr"] == 30
-
-        verify_other = client.get(
-            f"/api/v1/guidance/sessions/{sid}/payment-status",
-            headers=headers_b,
+        assert (
+            client.post(
+                "/api/v1/payments/create-order",
+                headers=headers_a,
+                json={"target_type": "patient_guidance_session", "reference_id": sid},
+            ).status_code
+            == 404
         )
-        assert verify_other.status_code == 404

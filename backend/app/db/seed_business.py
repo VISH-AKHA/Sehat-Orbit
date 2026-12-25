@@ -6,35 +6,23 @@ HYPOTHETICAL_PLANS = [
     {
         "id": "plan-basic-free",
         "code": "BASIC_FREE",
-        "name": "Basic Listing",
+        "name": "Basic Listing (Free)",
         "monthly_price_inr": 0,
         "features": [
             "Public discovery listing (ethical non-paid ranking)",
             "Standard facility address & services",
-            "Eligible for verification review",
+            "Eligible for independent admin verification review",
         ],
     },
     {
-        "id": "plan-pro-999",
-        "code": "PRO_999",
-        "name": "Professional (Hypothetical)",
-        "monthly_price_inr": 999,
+        "id": "plan-inst-free",
+        "code": "INSTITUTIONAL_FREE",
+        "name": "Institutional Portal (Free)",
+        "monthly_price_inr": 0,
         "features": [
-            "Facility profile & department management portal",
-            "Aggregated privacy-protected analytics",
-            "Engagement & referral impression reports",
-            "No search ranking boost (strictly ethical ranking)",
-        ],
-    },
-    {
-        "id": "plan-adv-2499",
-        "code": "ADV_2499",
-        "name": "Advanced (Hypothetical)",
-        "monthly_price_inr": 2499,
-        "features": [
-            "Multi-department service updates",
+            "Facility profile, department & service updates",
+            "Aggregated privacy-protected engagement analytics",
             "Appointment enquiry management (when enabled)",
-            "Monthly engagement & cost transparency reports",
             "No search ranking boost (strictly ethical ranking)",
         ],
     },
@@ -56,6 +44,9 @@ def seed_business_if_empty() -> None:
     now = datetime.now(timezone.utc).isoformat()
     conn = get_connection()
     try:
+        conn.execute(
+            "DELETE FROM subscription_plans WHERE code IN ('PRO_999', 'ADV_2499')"
+        )
         for p in HYPOTHETICAL_PLANS:
             conn.execute(
                 """

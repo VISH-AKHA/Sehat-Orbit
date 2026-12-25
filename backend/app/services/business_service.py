@@ -94,8 +94,8 @@ def create_patient_guidance_session(
 
     is_sponsored = False
     sponsorship_program_id: Optional[str] = None
-    fee_inr = 30
-    payment_status = "pending_integration"
+    fee_inr = 0
+    payment_status = "free"
 
     conn = get_connection()
     try:
@@ -104,7 +104,6 @@ def create_patient_guidance_session(
                 """
                 SELECT id FROM patient_guidance_sessions
                 WHERE user_id = ? AND LOWER(topic) = LOWER(?) AND LOWER(district) = LOWER(?)
-                  AND is_sponsored = 0 AND payment_status IN ('pending_integration', 'paid')
                 LIMIT 1
                 """,
                 (user_id, topic.strip(), district.strip()),
@@ -161,16 +160,6 @@ def create_patient_guidance_session(
                 VALUES (?, ?, ?, ?, ?)
                 """,
                 (f"red-{uuid.uuid4().hex[:10]}", sponsorship_program_id, user_id, session_id, now),
-            )
-        else:
-            # Record pending payment transaction placeholder (no live payment gateway yet)
-            conn.execute(
-                """
-                INSERT INTO payment_transactions (
-                    id, user_id, transaction_type, amount_inr, currency, status, gateway_provider, created_at
-                ) VALUES (?, ?, 'patient_guidance_session', ?, 'INR', 'pending_integration', 'not_configured', ?)
-                """,
-                (f"txn-{uuid.uuid4().hex[:10]}", user_id, fee_inr, now),
             )
 
         conn.commit()
@@ -262,26 +251,16 @@ def get_institution_portal(owner_user_id: str) -> dict:
 
 
 def get_admin_business_analytics() -> dict:
-    """Aggregate B2B2C metrics without ever touching patient PHI or conversations."""
+    """Aggregate free-platform usage and sponsorship metrics without patient PHI."""
     init_db()
     conn = get_connection()
     try:
         inst_count = conn.execute("SELECT COUNT(*) FROM institutional_accounts").fetchone()[0]
         active_subs = conn.execute(
-            """
-            SELECT s.plan_id, p.monthly_price_inr
-            FROM institutional_subscriptions s
-            JOIN subscription_plans p ON s.plan_id = p.id
-            WHERE s.status = 'active'
-            """
-        ).fetchall()
-        mrr_inr = sum(r["monthly_price_inr"] for r in active_subs)
-
-        paid_sessions = conn.execute(
-            "SELECT COUNT(*), COALESCE(SUM(fee_inr), 0) FROM patient_guidance_sessions WHERE is_sponsored = 0"
-        ).fetchone()
-        paid_verified_sessions = conn.execute(
-            "SELECT COUNT(*) FROM patient_guidance_sessions WHERE is_sponsored = 0 AND payment_status = 'paid'"
+            "SELECT COUNT(*) FROM institutional_subscriptions WHERE status = 'active'"
+        ).fetchone()[0]
+        free_sessions = conn.execute(
+            "SELECT COUNT(*) FROM patient_guidance_sessions WHERE is_sponsored = 0"
         ).fetchone()[0]
         sponsored_sessions = conn.execute(
             "SELECT COUNT(*) FROM patient_guidance_sessions WHERE is_sponsored = 1"
@@ -289,55 +268,29 @@ def get_admin_business_analytics() -> dict:
         spons_totals = conn.execute(
             "SELECT COALESCE(SUM(total_quota), 0), COALESCE(SUM(used_quota), 0) FROM sponsored_access_programs WHERE is_active = 1"
         ).fetchone()
-        paid_invoices_count = conn.execute(
-            "SELECT COUNT(*) FROM invoices WHERE status = 'paid'"
-        ).fetchone()[0]
-        pending_invoices_count = conn.execute(
-            "SELECT COUNT(*) FROM invoices WHERE status = 'pending_integration'"
-        ).fetchone()[0]
-        failed_payments = conn.execute(
-            "SELECT COUNT(*) FROM payment_transactions WHERE status = 'failed'"
-        ).fetchone()[0]
-
-        actual_rev = conn.execute(
-            "SELECT COALESCE(SUM(amount_inr), 0) FROM revenue_records WHERE is_actual = 1"
-        ).fetchone()[0]
-        projected_rev = conn.execute(
-            "SELECT COALESCE(SUM(amount_inr), 0) FROM revenue_records WHERE is_actual = 0"
-        ).fetchone()[0]
-        partnership_rev = conn.execute(
-            "SELECT COALESCE(SUM(amount_inr), 0) FROM revenue_records WHERE stream = 'institutional_partnership' AND is_actual = 1"
-        ).fetchone()[0]
     finally:
         conn.close()
 
-    supplementary_patient_potential_inr = paid_sessions[1]
-    operational_expenses_inr = 0
-    ai_api_expenses_inr = 0
-    contribution_margin_inr = actual_rev - operational_expenses_inr - ai_api_expenses_inr
-
     return {
         "institutional_customers": inst_count,
-        "active_subscriptions": len(active_subs),
-        "monthly_recurring_revenue_inr": mrr_inr,
-        "paid_guidance_sessions_count": paid_sessions[0],
-        "paid_guidance_sessions_verified_count": paid_verified_sessions,
+        "active_subscriptions": active_subs,
+        "monthly_recurring_revenue_inr": 0,
+        "free_guidance_sessions_count": free_sessions,
+        "paid_guidance_sessions_count": 0,
+        "paid_guidance_sessions_verified_count": 0,
         "sponsored_guidance_sessions_count": sponsored_sessions,
         "sponsored_quota_total": spons_totals[0],
         "sponsored_quota_used": spons_totals[1],
         "sponsored_quota_remaining": max(0, spons_totals[0] - spons_totals[1]),
-        "paid_invoices_count": paid_invoices_count,
-        "pending_invoices_count": pending_invoices_count,
-        "supplementary_patient_revenue_pending_inr": supplementary_patient_potential_inr,
-        "partnership_revenue_actual_inr": partnership_rev,
-        "payment_failures_count": failed_payments,
-        "actual_revenue_inr": actual_rev,
-        "projected_revenue_inr": projected_rev,
-        "operational_expenses_inr": operational_expenses_inr,
-        "ai_api_expenses_inr": ai_api_expenses_inr,
-        "contribution_margin_inr": contribution_margin_inr,
+        "supplementary_patient_revenue_pending_inr": 0,
+        "partnership_revenue_actual_inr": 0,
+        "actual_revenue_inr": 0,
+        "projected_revenue_inr": 0,
+        "operational_expenses_inr": 0,
+        "ai_api_expenses_inr": 0,
+        "contribution_margin_inr": 0,
         "disclaimer": (
-            "Actual revenue is strictly separated from hypothetical/projected figures. "
+            "Sehat Orbit is a free healthcare assistance and accessibility platform. "
             "No patient medical conversations or personal health information are used."
         ),
     }

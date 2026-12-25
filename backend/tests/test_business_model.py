@@ -15,11 +15,10 @@ def test_subscription_plans_and_ethical_non_paid_ranking():
         plans = client.get("/api/v1/business/plans")
         assert plans.status_code == 200
         data = plans.json()
-        assert len(data["items"]) == 3
+        assert len(data["items"]) == 2
         prices = [p["monthly_price_inr"] for p in data["items"]]
-        assert prices == [0, 999, 2499]
-        assert all(p["is_hypothetical_pricing"] is True for p in data["items"])
-        assert "never influence" in data["disclaimer"].lower()
+        assert prices == [0, 0]
+        assert "ever influences" in data["disclaimer"].lower()
 
         # Verify rural discovery still prioritizes primary/govt facilities over paid private options
         disc = client.get(
@@ -41,7 +40,7 @@ def test_guidance_sessions_paid_pending_and_sponsored_free():
         )
         headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
 
-        # Optional ₹39 session -> pending_integration (no fake payment gateway)
+        # Free guidance session -> fee_inr == 0, payment_status == "free"
         paid = client.post(
             "/api/v1/guidance/sessions",
             headers=headers,
@@ -54,8 +53,8 @@ def test_guidance_sessions_paid_pending_and_sponsored_free():
             },
         )
         assert paid.status_code == 201
-        assert paid.json()["fee_inr"] == 30
-        assert paid.json()["payment_status"] == "pending_integration"
+        assert paid.json()["fee_inr"] == 0
+        assert paid.json()["payment_status"] == "free"
 
         # Sponsored free access -> ₹0
         spons = client.post(
@@ -92,7 +91,6 @@ def test_guidance_sessions_paid_pending_and_sponsored_free():
         biz = client.get("/api/v1/admin/business-analytics", headers=adm_headers)
         assert biz.status_code == 200
         b_data = biz.json()
-        assert b_data["paid_guidance_sessions_count"] >= 1
+        assert b_data["free_guidance_sessions_count"] >= 1
         assert b_data["sponsored_guidance_sessions_count"] >= 1
-        assert "actual_revenue_inr" in b_data
-        assert "projected_revenue_inr" in b_data
+        assert b_data["actual_revenue_inr"] == 0

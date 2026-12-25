@@ -128,14 +128,14 @@ def test_institution_registration_approval_staff_facility_and_privacy():
             == 403
         )
 
-        # 6. Subscription selection & invoice + appointment enquiry
+        # 6. Free institutional tier selection + appointment enquiry
         plan_res = client.post(
             "/api/v1/institution/subscription/select",
             headers=owner_headers,
-            json={"plan_code": "PRO_999"},
+            json={"plan_code": "INSTITUTIONAL_FREE"},
         )
         assert plan_res.status_code == 200
-        assert plan_res.json()["monthly_price_inr"] == 999
+        assert plan_res.json()["monthly_price_inr"] == 0
 
         enq_create = client.post(
             f"/api/v1/facilities/{fac_id}/enquiries",
@@ -150,6 +150,6 @@ def test_institution_registration_approval_staff_facility_and_privacy():
         assert "not a confirmed appointment" in enq_create.json()["notice"].lower()
 
         portal = client.get("/api/v1/institution/portal", headers=owner_headers).json()
-        assert len(portal["invoices"]) >= 1
+        assert "invoices" not in portal
         assert "profile_views" in portal["analytics"]
         assert "patient_profiles" not in portal

@@ -188,15 +188,14 @@ Base prefix: `/api/v1`
 | **Care Planner** | `GET /planner/plans`, `POST /planner/plans` | Create/list care plans |
 | | `GET /planner/reminders`, `POST /planner/reminders`, `PATCH /planner/reminders/{id}` | Manage & complete reminders |
 | **Admin** | `GET /admin/overview`, `/admin/logs`, `/admin/users` | Real DB stats, data quality metrics, role management & audit logs |
-| **Business / B2B2C** | `GET /business/plans`, `GET /business/sponsorships` | Hypothetical subscription plans & CSR/NGO sponsored quota |
+| **Free Access & Sponsorships** | `GET /business/plans`, `GET /business/sponsorships` | Free institutional tiers & CSR/NGO sponsored quota |
 | **Institution** | `POST /institution/register`, `GET /institution/portal`, `PUT /institution/facility` | Institutional registration, facility updates & aggregated analytics |
-| | `POST /institution/staff`, `POST /institution/subscription/select`, `GET/PATCH /institution/enquiries` | Staff RBAC, illustrative plans & enquiries |
-| | `POST /guidance/sessions`, `GET /guidance/sessions` | Optional ₹39 / sponsored ₹0 personalised guidance summaries |
-| | `GET /institution/portal`, `GET /admin/business-analytics` | Institutional portal & admin B2B2C financial analytics |
+| | `POST /institution/staff`, `POST /institution/subscription/select`, `GET/PATCH /institution/enquiries` | Staff RBAC, free tier selection & enquiries |
+| | `POST /guidance/sessions`, `GET /guidance/sessions` | Free personalised & sponsored healthcare guidance summaries |
+| | `GET /institution/portal`, `GET /admin/business-analytics` | Institutional portal & admin platform usage analytics |
 | | `GET/POST/PUT/DELETE /admin/facilities`, `POST /admin/facilities/{id}/verify` | Facility management & verification (blocks self-verification) |
 | | `GET/POST/PUT /admin/costs`, `GET/PUT /admin/schemes`, `POST /admin/demo/toggle` | Cost, scheme & demo dataset management |
 | | `POST /reports/upload`, `GET /reports/{id}/file`, `PUT /reports/{id}/review`, `POST /reports/{id}/create-reminder`, `DELETE /reports/{id}` | Medical Report Analyser with RapidOCR + user review/confirm + private file download |
-| | `POST /payments/create-order`, `POST /payments/verify`, `POST /payments/{order_id}/cancel` | Razorpay-compatible sandbox & live payment verification (HMAC-SHA256) |
 
 ---
 

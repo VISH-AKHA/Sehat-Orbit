@@ -33,12 +33,6 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "gemini-2.5-flash"
 
-    # Payment Gateway (Razorpay Test Mode / Sandbox)
-    payment_mode: str = "sandbox"
-    razorpay_key_id: str = ""
-    razorpay_key_secret: str = ""
-    razorpay_webhook_secret: str = ""
-
     # Optional SMTP Email Notifications for Appointments & Reminders
     smtp_host: str = ""
     smtp_port: int = 587
@@ -46,6 +40,12 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from_email: str = ""
     smtp_use_tls: bool = True
+
+    # Optional AWS S3 Report Storage (leave S3_REPORTS_BUCKET blank for ₹0 local storage)
+    aws_region: str = "ap-south-1"
+    s3_reports_bucket: str = ""
+    s3_reports_prefix: str = "medical-reports"
+    s3_presigned_ttl_seconds: int = 300
 
     model_config = SettingsConfigDict(
         env_file=".env",

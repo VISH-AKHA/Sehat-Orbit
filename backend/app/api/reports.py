@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 
 from app.core.security import require_patient_or_caregiver
@@ -12,7 +12,8 @@ from app.services.report_service import (
     create_reminder_from_report,
     delete_report,
     get_report_by_id,
-    get_report_file_path,
+    get_report_file_content,
+    get_report_presigned_download,
     list_user_reports,
     review_and_update_report,
     upload_and_analyse_report,
@@ -58,9 +59,23 @@ def read_report_detail(
 def download_own_report_file(
     report_id: str,
     current_user: dict = Depends(require_patient_or_caregiver),
-) -> FileResponse:
-    path, mime, orig_name = get_report_file_path(current_user["id"], report_id)
+):
+    path, content, mime, orig_name = get_report_file_content(current_user["id"], report_id)
+    if content is not None:
+        return Response(
+            content=content,
+            media_type=mime,
+            headers={"Content-Disposition": f'inline; filename="{orig_name}"'},
+        )
     return FileResponse(path=path, media_type=mime, filename=orig_name)
+
+
+@router.get("/{report_id}/presigned-url")
+def read_report_presigned_url(
+    report_id: str,
+    current_user: dict = Depends(require_patient_or_caregiver),
+) -> dict:
+    return get_report_presigned_download(current_user["id"], report_id)
 
 
 @router.put("/{report_id}/review", response_model=MedicalReportOut)

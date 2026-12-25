@@ -59,23 +59,6 @@ interface PortalData {
     monthly_price_inr: number;
   } | null;
   available_plans: PlanItem[];
-  invoices: Array<{
-    id: string;
-    invoice_number: string;
-    amount_inr: number;
-    status: string;
-    issued_at: string;
-  }>;
-  payment_transactions?: Array<{
-    id: string;
-    reference_id?: string | null;
-    amount_inr: number;
-    status: string;
-    gateway_provider: string;
-    gateway_order_id?: string | null;
-    is_simulated?: number;
-    created_at: string;
-  }>;
   analytics: {
     period_month: string;
     profile_views: number;
@@ -262,26 +245,6 @@ export default function InstitutionPortalPage() {
     if (res.ok) await loadPortal();
   };
 
-  const handlePayInvoice = async (invoiceId: string) => {
-    setPortalMsg(null);
-    const res = await fetch(`${API_BASE}/payments/create-order`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        target_type: "institutional_invoice",
-        reference_id: invoiceId,
-      }),
-    });
-    const data = await res.json();
-    setPortalMsg(
-      res.ok
-        ? `Payment order ${data.order_id} created (₹${data.amount_inr}, ${data.mode}).`
-        : data.detail || "Unable to create payment order."
-    );
-    if (res.ok) await loadPortal();
-  };
-
   const handleSubmitVerification = async () => {
     setPortalMsg(null);
     const res = await fetch(`${API_BASE}/institution/facility/submit-verification`, {
@@ -331,8 +294,8 @@ export default function InstitutionPortalPage() {
     const data = await res.json();
     setPortalMsg(
       res.ok
-        ? `Selected ${planCode} (illustrative plan). Draft invoice generated.`
-        : data.detail || "Plan update failed."
+        ? `Activated free tier ${planCode}.`
+        : data.detail || "Tier update failed."
     );
     if (res.ok) await loadPortal();
   };
@@ -625,7 +588,7 @@ export default function InstitutionPortalPage() {
             [
               { id: "facility", label: isHi ? "सुविधा व सत्यापन" : "Facility & Verification" },
               { id: "staff", label: isHi ? "स्टाफ व अनुमतियां" : "Staff & Permissions" },
-              { id: "subscription", label: isHi ? "सदस्यता व चालान" : "Subscription & Invoices" },
+              { id: "subscription", label: isHi ? "निःशुल्क संस्थान स्तर" : "Free Access Tiers" },
               { id: "analytics", label: isHi ? "समेकित विश्लेषण" : "Aggregated Analytics" },
               { id: "enquiries", label: isHi ? "अपॉइंटमेंट पूछताछ" : "Appointment Enquiries" },
             ] as const
@@ -789,7 +752,7 @@ export default function InstitutionPortalPage() {
 
         {tab === "subscription" && portal && (
           <div className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               {portal.available_plans.map((p) => (
                 <div
                   key={p.id}
@@ -798,14 +761,12 @@ export default function InstitutionPortalPage() {
                   <div>
                     <div className="flex items-center justify-between">
                       <h3 className="font-extrabold text-slate-900">{p.name}</h3>
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                        Illustrative
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        Free
                       </span>
                     </div>
                     <div className="mt-2 text-xl font-extrabold text-teal-700">
-                      {p.monthly_price_inr === 0
-                        ? "Free"
-                        : `₹${p.monthly_price_inr}/mo`}
+                      Free (₹0)
                     </div>
                     <ul className="mt-3 space-y-1 text-xs text-slate-600">
                       {p.features.map((f) => (
@@ -820,49 +781,11 @@ export default function InstitutionPortalPage() {
                     className="mt-4 rounded-xl bg-teal-700 py-2 text-xs font-bold text-white disabled:opacity-50"
                   >
                     {portal.active_subscription?.plan_code === p.code
-                      ? "Active Plan"
-                      : "Select Plan"}
+                      ? "Active Tier"
+                      : "Select Free Tier"}
                   </button>
                 </div>
               ))}
-            </div>
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-6">
-              <h3 className="mb-3 text-sm font-extrabold text-slate-900">
-                Invoices &amp; Payment History
-              </h3>
-              {portal.invoices.length === 0 ? (
-                <p className="text-xs text-slate-500">No invoices generated yet.</p>
-              ) : (
-                <div className="space-y-2 text-xs">
-                  {portal.invoices.map((inv) => (
-                    <div
-                      key={inv.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2"
-                    >
-                      <span>
-                        <strong>{inv.invoice_number}</strong> — ₹{inv.amount_inr}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold">
-                          {inv.status}
-                        </span>
-                        {inv.status === "pending_integration" &&
-                          isApproved &&
-                          portal.staff_role === "owner" && (
-                            <button
-                              type="button"
-                              onClick={() => handlePayInvoice(inv.id)}
-                              className="rounded-lg bg-teal-700 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-teal-800"
-                            >
-                              {isHi ? "सैंडबॉक्स भुगतान ऑर्डर" : "Create Payment Order"}
-                            </button>
-                          )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         )}

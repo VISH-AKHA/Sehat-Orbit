@@ -78,8 +78,8 @@ export default function DashboardPage() {
 
   recommendations.push({
     title: isHi
-      ? "वैकल्पिक ₹30 व्यक्तिगत मार्गदर्शन (या प्रायोजित मुफ़्त)"
-      : "Optional ₹30 Personalised Guidance (or Sponsored Free)",
+      ? "निःशुल्क व्यक्तिगत स्वास्थ्य मार्गदर्शन"
+      : "Free Personalised Healthcare Summary",
     detail: isHi
       ? "अस्पताल, खर्च, योजना और रेफरल का एकीकृत सारांश प्राप्त करें।"
       : "Generate a combined facility, cost, scheme, and referral summary.",

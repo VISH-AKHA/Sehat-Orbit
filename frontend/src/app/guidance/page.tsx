@@ -38,8 +38,6 @@ export default function GuidancePage() {
   const [requestSponsorship, setRequestSponsorship] = useState(false);
   const [sessions, setSessions] = useState<GuidanceSessionItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [payingId, setPayingId] = useState<string | null>(null);
-  const [payNotice, setPayNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadSessions = async () => {
@@ -55,39 +53,6 @@ export default function GuidancePage() {
   useEffect(() => {
     if (isHydrated && user) loadSessions();
   }, [isHydrated, user]);
-
-  const handleSandboxPay = async (sessionId: string) => {
-    setPayingId(sessionId);
-    setPayNotice(null);
-    setError(null);
-    try {
-      const orderRes = await fetch(`${API_BASE}/payments/create-order`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          target_type: "patient_guidance_session",
-          reference_id: sessionId,
-        }),
-      });
-      const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.detail || "Order failed");
-      if (!orderData.is_simulated) {
-        setPayNotice(
-          `Live Razorpay order ${orderData.order_id} created. Complete checkout via Razorpay SDK.`
-        );
-        return;
-      }
-      setPayNotice(
-        `Sandbox Order ${orderData.order_id} created (simulated ₹30 test). Backend signature verification ready.`
-      );
-      await loadSessions();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Payment initiation failed.");
-    } finally {
-      setPayingId(null);
-    }
-  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,22 +91,21 @@ export default function GuidancePage() {
           </span>
           <h1 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
             {isHi
-              ? "व्यक्तिगत स्वास्थ्य मार्गदर्शन सारांश (₹30 या प्रायोजित मुफ़्त)"
-              : "Personalised Healthcare Access Summary (₹30 or Sponsored Free)"}
+              ? "निःशुल्क व्यक्तिगत स्वास्थ्य मार्गदर्शन सारांश"
+              : "Free Personalised Healthcare Access Summary"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Basic facility discovery, government schemes, emergency help, and AI
-            guidance are always <strong>free</strong>. This optional session
-            compiles a structured facility, cost, scheme, and referral summary.
+            Facility discovery, government schemes, emergency help, AI guidance,
+            and personalised summaries are <strong>100% free</strong> for all
+            patients.
           </p>
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
           <span>
-            <strong>Payment Gateway Not Integrated Yet:</strong> Paid ₹30
-            sessions are recorded as <code>pending_integration</code>. Users who
-            cannot afford the fee can select <strong>Sponsored Free Access</strong>.
+            <strong>Free Healthcare Access:</strong> All guidance summaries are
+            free (₹0). No payments or online transactions are required.
           </span>
         </div>
 
@@ -199,9 +163,6 @@ export default function GuidancePage() {
               {error && (
                 <p className="text-xs font-semibold text-rose-600">{error}</p>
               )}
-              {payNotice && (
-                <p className="text-xs font-semibold text-teal-800">{payNotice}</p>
-              )}
 
               <button
                 type="submit"
@@ -210,8 +171,8 @@ export default function GuidancePage() {
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {requestSponsorship
-                  ? "Generate Sponsored Guidance (₹0)"
-                  : "Create Guidance Session (₹30 Pending Integration)"}
+                  ? "Generate Sponsored Guidance (Free)"
+                  : "Generate Free Guidance Summary"}
               </button>
             </form>
 
@@ -231,9 +192,7 @@ export default function GuidancePage() {
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        {s.is_sponsored
-                          ? "Sponsored (₹0)"
-                          : `₹${s.fee_inr} (${s.payment_status})`}
+                        {s.is_sponsored ? "Sponsored Free" : "Free Access"}
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-slate-600">
@@ -248,22 +207,6 @@ export default function GuidancePage() {
                       <strong>Relevant Schemes:</strong>{" "}
                       {s.summary.relevant_schemes.join(", ")}
                     </p>
-                    {!s.is_sponsored && s.payment_status !== "paid" && (
-                      <div className="mt-3">
-                        <button
-                          type="button"
-                          disabled={payingId === s.id}
-                          onClick={() => handleSandboxPay(s.id)}
-                          className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100 disabled:opacity-50"
-                        >
-                          {payingId === s.id
-                            ? "..."
-                            : isHi
-                              ? "पेमेंट ऑर्डर बनाएं (₹30 सैंडबॉक्स)"
-                              : "Create Payment Order (₹30 Sandbox)"}
-                        </button>
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>

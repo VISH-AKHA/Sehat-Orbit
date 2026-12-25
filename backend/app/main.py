@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.admin import router as admin_router
@@ -10,19 +11,20 @@ from app.api.costs import router as costs_router
 from app.api.facilities import router as facilities_router
 from app.api.health import router as health_router
 from app.api.institution import router as institution_router
-from app.api.payments import router as payments_router
 from app.api.planner import router as planner_router
 from app.api.profile import router as profile_router
 from app.api.referrals import router as referrals_router
 from app.api.reports import router as reports_router
 from app.api.schemes import router as schemes_router
 from app.core.config import get_settings
+from app.core.logging_config import configure_cloudwatch_logging
 from app.db.seed_admin import seed_admin_if_empty
 from app.db.seed_business import seed_business_if_empty
 from app.db.seed_facilities import seed_facilities_if_empty
 from app.db.seed_schemes_and_costs import seed_schemes_and_costs_if_empty
 
 settings = get_settings()
+cw_logger = configure_cloudwatch_logging()
 
 
 @asynccontextmanager
@@ -57,6 +59,42 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def cloudwatch_request_logging_middleware(request: Request, call_next):
+    start = time.monotonic()
+    try:
+        response = await call_next(request)
+        duration_ms = round((time.monotonic() - start) * 1000, 2)
+        level = cw_logger.warning if response.status_code >= 500 else cw_logger.info
+        level(
+            "http_request",
+            extra={
+                "extra_fields": {
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status_code": response.status_code,
+                    "duration_ms": duration_ms,
+                }
+            },
+        )
+        return response
+    except Exception as exc:
+        duration_ms = round((time.monotonic() - start) * 1000, 2)
+        cw_logger.error(
+            "http_unhandled_error",
+            extra={
+                "extra_fields": {
+                    "method": request.method,
+                    "path": request.url.path,
+                    "duration_ms": duration_ms,
+                    "error_type": type(exc).__name__,
+                }
+            },
+            exc_info=True,
+        )
+        raise
+
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(profile_router, prefix="/api/v1")
@@ -70,7 +108,6 @@ app.include_router(admin_router, prefix="/api/v1")
 app.include_router(business_router, prefix="/api/v1")
 app.include_router(institution_router, prefix="/api/v1")
 app.include_router(reports_router, prefix="/api/v1")
-app.include_router(payments_router, prefix="/api/v1")
 
 
 @app.get("/")

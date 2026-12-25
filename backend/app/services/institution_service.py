@@ -218,14 +218,6 @@ def get_full_institution_portal(user_id: str) -> dict:
             """,
             (acct["id"],),
         ).fetchone()
-        inv_rows = conn.execute(
-            "SELECT * FROM invoices WHERE institutional_account_id = ? ORDER BY issued_at DESC",
-            (acct["id"],),
-        ).fetchall()
-        txn_rows = conn.execute(
-            "SELECT * FROM payment_transactions WHERE institutional_account_id = ? ORDER BY created_at DESC",
-            (acct["id"],),
-        ).fetchall()
         analytics = conn.execute(
             "SELECT * FROM institutional_analytics WHERE facility_id = ? ORDER BY period_month DESC LIMIT 1",
             (acct["facility_id"],),
@@ -249,8 +241,6 @@ def get_full_institution_portal(user_id: str) -> dict:
         "facility": fac_dict,
         "active_subscription": dict(sub) if sub else None,
         "available_plans": list_subscription_plans(),
-        "invoices": [dict(r) for r in inv_rows],
-        "payment_transactions": [dict(r) for r in txn_rows],
         "analytics": (
             dict(analytics)
             if analytics
@@ -439,29 +429,12 @@ def select_institution_plan(user_id: str, plan_code: str, ip: Optional[str]) -> 
             """,
             (sub_id, acct["id"], plan["id"], now, now),
         )
-        inv_id = f"inv-{uuid.uuid4().hex[:10]}"
-        inv_num = f"SO-{uuid.uuid4().hex[:6].upper()}"
-        conn.execute(
-            """
-            INSERT INTO invoices (id, institutional_account_id, subscription_id, invoice_number, amount_inr, status, issued_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                inv_id,
-                acct["id"],
-                sub_id,
-                inv_num,
-                plan["monthly_price_inr"],
-                "free" if plan["monthly_price_inr"] == 0 else "pending_integration",
-                now,
-            ),
-        )
         conn.commit()
     finally:
         conn.close()
 
     record_audit_log("institution_plan_select", "success", user_id=user_id, ip_address=ip, detail=plan_code)
-    return {"subscription_id": sub_id, "plan_code": plan_code, "monthly_price_inr": plan["monthly_price_inr"]}
+    return {"subscription_id": sub_id, "plan_code": plan_code, "monthly_price_inr": 0}
 
 
 def create_facility_enquiry(facility_id: str, payload: EnquiryCreateRequest) -> dict:

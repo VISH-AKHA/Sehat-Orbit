@@ -38,7 +38,7 @@ class StaffCreateRequest(BaseModel):
 
 
 class PlanSelectRequest(BaseModel):
-    plan_code: Literal["BASIC_FREE", "PRO_999", "ADV_2499"]
+    plan_code: Literal["BASIC_FREE", "INSTITUTIONAL_FREE"]
 
 
 class EnquiryCreateRequest(BaseModel):

@@ -341,55 +341,6 @@ def init_db() -> None:
         )
         conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS payment_transactions (
-                id TEXT PRIMARY KEY,
-                user_id TEXT,
-                institutional_account_id TEXT,
-                transaction_type TEXT NOT NULL,
-                reference_id TEXT,
-                amount_inr INTEGER NOT NULL,
-                currency TEXT NOT NULL DEFAULT 'INR',
-                status TEXT NOT NULL DEFAULT 'pending_integration',
-                gateway_provider TEXT NOT NULL DEFAULT 'not_configured',
-                gateway_order_id TEXT,
-                gateway_payment_id TEXT,
-                gateway_signature TEXT,
-                is_simulated INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL,
-                updated_at TEXT
-            )
-            """
-        )
-        pay_cols = {
-            r[1] for r in conn.execute("PRAGMA table_info(payment_transactions)").fetchall()
-        }
-        for col_name, col_def in [
-            ("reference_id", "TEXT"),
-            ("gateway_order_id", "TEXT"),
-            ("gateway_payment_id", "TEXT"),
-            ("gateway_signature", "TEXT"),
-            ("is_simulated", "INTEGER NOT NULL DEFAULT 1"),
-            ("updated_at", "TEXT"),
-        ]:
-            if col_name not in pay_cols:
-                conn.execute(f"ALTER TABLE payment_transactions ADD COLUMN {col_name} {col_def}")
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS invoices (
-                id TEXT PRIMARY KEY,
-                institutional_account_id TEXT NOT NULL,
-                subscription_id TEXT NOT NULL,
-                invoice_number TEXT NOT NULL UNIQUE,
-                amount_inr INTEGER NOT NULL,
-                status TEXT NOT NULL DEFAULT 'draft',
-                issued_at TEXT NOT NULL,
-                FOREIGN KEY(institutional_account_id) REFERENCES institutional_accounts(id),
-                FOREIGN KEY(subscription_id) REFERENCES institutional_subscriptions(id)
-            )
-            """
-        )
-        conn.execute(
-            """
             CREATE TABLE IF NOT EXISTS revenue_records (
                 id TEXT PRIMARY KEY,
                 stream TEXT NOT NULL,
